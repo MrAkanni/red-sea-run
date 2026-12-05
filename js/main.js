@@ -1235,7 +1235,7 @@ function newRun() {
   scrollAt = S.scrolls.length < SCROLLS.length ? rand(500, 1600) : 99999;
   starAt = XMAS ? rand(300, 1200) : 99999;
   R = { dist: 0, manna: 0, turns: 0, powers: 0, jumps: 0, slides: 0, stumbles: 0, blocked: 0, eagle: 0, score: 0, revived: false, newAch: [], scroll: null, spirit: 0, praise: 0, clean: 0, snakes: 0, mDone: [], spiritTold: false,
-    saves: 0, donkey: 0,
+    saves: 0, donkey: 0, verses: [], unlocked: [],
     armor: [], armorN: 0, helmet: false, full: false, cut: 0, sins: 0, tempted: 0, exposed: 0, temptTold: false, gift: null, streak: 0, bestStreak: 0, bonus: 0, headstart: false };
   resetTrack();
   swordT = beltT = breastT = shoesT = graceT = fullT = 0; stumbleN = 0; jumpBuf = 0; cdT = 0;
@@ -1243,7 +1243,7 @@ function newRun() {
   showerT = 0; nextShower = rand(650, 1000); lastStumbleAt = 0;
   speed = BASE_SPEED; gameT = 0; s = 0; px = 0; py = 0; vy = 0; lane = prevLane = 1; sliding = false; slideT = 0; turnQueued = null;
   stumbleT = slowT = magnetT = eagleT = 0; shieldT = has('love') ? 6 : 0; shake = 0; overT = 0; crashed = false;
-  chaseD = chaseTarget = 20; camH = visH = 0; nextVerse = 500; verseI = 1; combo = 0; hintCool = 0;
+  chaseD = chaseTarget = 20; camH = visH = 0; nextVerse = 1000; verseI = 1; combo = 0; hintCool = 0;
   const b = hero.userData.body; b.rotation.set(0, 0, 0); b.position.set(0, 0, 0);
 }
 const score = () => Math.floor((R.dist + R.manna * 10 * (has('joy') ? 2 : 1) + R.bonus) * (has('goodness') ? 1.25 : 1) * mult() * D().score);
@@ -1259,15 +1259,16 @@ function startRun() {
   initAudio(); closeModal(); closeCreator();
   if (state !== 'menu') newRun();
   state = 'play'; introT = 1;
+  $('toasts').innerHTML = '';
   $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('praiseBtn').classList.remove('hide'); document.body.classList.remove('inmenu');
   $('pad').classList.toggle('hide', !S.set.pad); document.body.classList.toggle('padon', !!S.set.pad);
   setMusic('run'); ambOn(); playSong(curTheme);
   showBanner(curTheme === 'sea' ? MILESTONES[0] : WORLD_INFO[curTheme].v, 3, curTheme === 'sea' ? '' : `${WORLD_INFO[curTheme].e} ${WORLD_INFO[curTheme].n}`);
   if (shieldT > 0) toast('❤️ Love: you start with the Shield of Faith');
-  if (tut) setTimeout(() => toast('👋 Your first run! Watch for the arrows and do what they say.', 'ach', 3500), 800);
+  if (tut) setTimeout(() => toast('👋 Your first run! Watch for the arrows and do what they say.', 'ach', 3500, true), 800);
   if (S.headstart && !tut) {
-    if (S.bank >= HEADSTART_COST) { S.bank -= HEADSTART_COST; save(); R.headstart = true; headT = 7; eagleT = pw(7); R.eagle++; toast(`🦅 Head start! −${HEADSTART_COST} manna`, 'ach'); }
-    else toast(`Not enough manna for a head start (needs 🍞 ${HEADSTART_COST})`);
+    if (S.bank >= HEADSTART_COST) { S.bank -= HEADSTART_COST; save(); R.headstart = true; headT = 7; eagleT = pw(7); R.eagle++; toast(`🦅 Head start! −${HEADSTART_COST} manna`, 'ach', 2000, true); }
+    else toast(`Not enough manna for a head start (needs 🍞 ${HEADSTART_COST})`, '', 2200, true);
   }
 }
 function pauseRun() { if (state !== 'play' && state !== 'countdown') return; state = 'paused'; quietRumble(); if (waterGain) waterGain.gain.setTargetAtTime(0, actx.currentTime, 0.1); pauseMenu(); }
@@ -1327,7 +1328,7 @@ function doTurn() {
       showBanner(['And the waters returned, and covered the chariots, and the horsemen; there remained not so much as one of them.', 'Exodus 14:28'], 3.8, '🌊 The sea returns!');
       setTimeout(() => { if (state === 'play') showBanner(WORLD_INFO[nt].v, 4, `${WORLD_INFO[nt].e} ${WORLD_INFO[nt].n}`); }, 3900);
     } else showBanner(WORLD_INFO[nt].v, 4.5, `${WORLD_INFO[nt].e} ${WORLD_INFO[nt].n}`);
-    if (!S.worlds.includes(nt)) { S.worlds.push(nt); save(); setTimeout(() => toast(`🔓 You can now start your runs in ${WORLD_INFO[nt].n}`, 'ach', 3500), 1200); checkAch(); }
+    if (!S.worlds.includes(nt)) { S.worlds.push(nt); R.unlocked.push(nt); save(); checkAch(); }
     if (nt === 'wild') { nextShower = Math.min(nextShower, R.dist + 120); nextStorm = R.dist + rand(350, 700); } else { nextStorm = 1e9; stormT = 0; }
   }
   while (cur > 1) { disposePiece(pieces.shift()); cur--; }
@@ -1359,13 +1360,13 @@ function onHit(it) {
     if (it.type === 'wheel') { it.dead = true; it.obj.visible = false; }
   } else die();
 }
-function stumble(snd, msg = "⚠️ You stumbled! Pharaoh's army is gaining!") { // returns false if this ended the run
+function stumble(snd, msg = '', quiet = false) { // returns false if this ended the run
   if (breastT > 0 || fullT > 0) { slowT = 0.25; shake = 0.15; sfx('smash'); toast('🦺 Righteousness guarded your heart'); return true; }
   breakStreak();
   if (stumbleT > 0) { if (++stumbleN >= D().lives) { die(); return state === 'play'; } }
   else stumbleN = 0;
   stumbleT = has('peace') ? 3 : 6; slowT = 0.7; chaseTarget = 3.4; shake = 0.35; R.stumbles++; lastStumbleAt = R.dist; vib(80);
-  sfx(snd); toast(msg); return true;
+  sfx(snd); if (msg) toast(msg); return true;
 }
 function touchTempt(it) {
   it.dead = true; it.obj.visible = false;
@@ -1375,7 +1376,7 @@ function touchTempt(it) {
   R.tempted++; breakStreak(); const lost = Math.min(15, R.manna); R.manna -= lost; R.spirit = Math.max(0, R.spirit - 0.5);
   fx.sparkle(w.x, 1, w.z, '#b05cff', 16); vib(60);
   if (!R.temptTold) { R.temptTold = true; showBanner(['Resist the devil, and he will flee from you.', 'James 4:7'], 3.5, '⚠️ Temptation!'); }
-  stumble('tempt', `⚠️ Temptation! −${lost} manna`);
+  stumble('tempt', '', true); toast(`⚠️ Temptation! −${lost} manna`, '', 1800, true);
 }
 function die() {
   if (state !== 'play') return;
@@ -1585,7 +1586,7 @@ function updatePlay(dt) {
   if (shieldT > 0) shieldT = Math.max(0, shieldT - dt);
   if (magnetT > 0) magnetT = Math.max(0, magnetT - dt);
   swordT = Math.max(0, swordT - dt); beltT = Math.max(0, beltT - dt); breastT = Math.max(0, breastT - dt); shoesT = Math.max(0, shoesT - dt); graceT = Math.max(0, graceT - dt); fullT = Math.max(0, fullT - dt);
-  if (eagleT > 0) { eagleT = Math.max(0, eagleT - dt); if (eagleT === 0) { vy = 0; toast('🦅 Landing…'); } }
+  if (eagleT > 0) { eagleT = Math.max(0, eagleT - dt); if (eagleT === 0) vy = 0; }
   if (hintCool > 0) hintCool -= dt;
   R.clean = Math.max(R.clean, R.dist - lastStumbleAt);
   if (tut) tutorialStep();
@@ -1606,7 +1607,7 @@ function updatePlay(dt) {
   if (py <= 0.01 && eagleT <= 0 && !sliding) { stepT -= dt * eff / 14; if (stepT <= 0) { stepT = 0.27; sfx('step'); if (Q.shadows) fx.dust(playerRoot.position.x, playerRoot.position.z); } }
   if (chaseD < 13) { hoofT -= dt; if (hoofT <= 0) { hoofT = 0.16; sfx('hoof'); } }
   if (rumbleGain) rumbleGain.gain.setTargetAtTime(chaseD < 14 ? clamp((14 - chaseD) / 10, 0, 1) * 0.35 : 0, actx.currentTime, 0.2);
-  if (R.dist >= nextVerse) { if (nextVerse % WORLD_LEN) { showBanner(MILESTONES[verseI % MILESTONES.length], 3.5, `${fmt(nextVerse)} m`); verseI++; sfx('verse'); } nextVerse += 500; }
+  if (R.dist >= nextVerse) { if (nextVerse % WORLD_LEN) { showBanner(MILESTONES[verseI % MILESTONES.length], 3, `${fmt(nextVerse)} m`, false); verseI++; } nextVerse += 1000; }
 
   // vertical
   if (eagleT > 0) { py = lerp(py, 3.3, Math.min(1, dt * 4)); vy = 0; sliding = false; }
@@ -1640,7 +1641,7 @@ function updatePlay(dt) {
       const byPet = S.pet === 'lamb' && pet && Math.abs(ox - petX) < 0.9 && Math.abs(os - (s - 1.2)) < 1.0 && it.obj.position.y < 1.7;
       if (byPet || (Math.abs(ox - px) < 0.9 && Math.abs(os - s) < 0.9 && Math.abs(it.obj.position.y - pCenter) < 1.15)) {
         it.dead = true; it.obj.visible = false; R.manna += graceT > 0 ? 2 : 1; combo++; sfx('manna');
-        if (R.spirit < 1) { R.spirit = Math.min(1, R.spirit + (S.pet === 'dove' ? 1.3 : 1) / 45); if (R.spirit >= 1 && !R.spiritTold) { R.spiritTold = true; sfx('power'); toast('🙌 Spirit meter full! Tap 🙌 (or E) to praise', 'ach', 3200); } }
+        if (R.spirit < 1) { R.spirit = Math.min(1, R.spirit + (S.pet === 'dove' ? 1.3 : 1) / 45); if (R.spirit >= 1 && !R.spiritTold) { R.spiritTold = true; sfx('power'); if (S.stats.runs < 3) toast('🙌 Spirit meter full! Tap 🙌 to praise', 'ach', 2400, true); } }
         if (Q.bloom || Math.random() < 0.3) { worldPos(pieces[cur], os, ox, tmpV2); fx.sparkle(tmpV2.x, it.obj.position.y, tmpV2.z, '#ffe39a', 4); }
       }
     } else if (it.kind === 'tempt') {
@@ -1678,7 +1679,7 @@ function updatePlay(dt) {
         const left = SCROLLS.map((_, i) => i).filter(i => !S.scrolls.includes(i)), id = pick(left);
         if (id !== undefined) { S.scrolls.push(id); R.scroll = id; save(); sfx('scroll'); fx.sparkle(tmpV2.x, 1.2, tmpV2.z, '#fff0b0', 26); showBanner([SCROLLS[id].v, SCROLLS[id].r], 5, `📜 Scroll found: ${SCROLLS[id].t}`); }
       } else if (it.kind === 'star') {
-        R.manna += 50; sfx('scroll'); fx.confetti(tmpV2.x, tmpV2.z); showBanner(['When they saw the star, they rejoiced with exceeding great joy.', 'Matthew 2:10'], 4, '⭐ Christmas star +50 manna');
+        R.manna += 50; sfx('scroll'); fx.confetti(tmpV2.x, tmpV2.z); showBanner(['When they saw the star, they rejoiced with exceeding great joy.', 'Matthew 2:10'], 3, '⭐ Christmas star +50 manna', false);
       }
       checkAch();
     }
@@ -1700,8 +1701,8 @@ function gainPower(t) {
     if (R.armor.length === ARMOR.length && !R.full) {
       R.full = true; S.stats.full++; fullT = 10; R.manna += 100; sfx('scroll'); vib([40, 40, 40]); fx.confetti(playerRoot.position.x, playerRoot.position.z);
       showBanner(['Put on the whole armour of God, that ye may be able to stand against the wiles of the devil.', 'Ephesians 6:11'], 4.5, '⚔️ The whole armour of God! +100 manna');
-    } else showBanner(P.v, 2.6, `${P.e} ${P.n}`);
-  } else if (t === 'grace' || t === 'dove') showBanner(P.v, 2.6, `${P.e} ${P.n}`);
+    } else noteVerse(P.v);
+  } else noteVerse(P.v);
   checkMissions(); checkAch();
 }
 function tutorialStep() {
@@ -1718,21 +1719,31 @@ function tutorialStep() {
     $('hint').classList.remove('hide'); hintT = 0.3;
     return;
   }
-  tsTarget = 1; tut.step++; $('hint').classList.add('hide'); sfx('ach'); toast(['✅ Great leap!', '✅ Well ducked!', '✅ Nicely done!', '✅ You turned the corner!'][Math.min(3, tut.step - 1)], '', 1400);
+  tsTarget = 1; tut.step++; $('hint').classList.add('hide'); sfx('ach'); toast(['✅ Great leap!', '✅ Well ducked!', '✅ Nicely done!', '✅ You turned the corner!'][Math.min(3, tut.step - 1)], '', 1400, true);
   if (tut.step >= TUT.length) { S.tutDone = true; S.tutAgain = false; save(); tut = null; setTimeout(() => showBanner(['Let us run with patience the race that is set before us.', 'Hebrews 12:1'], 3.5, "🎉 You're ready! Keep running!"), 600); }
 }
 /* =========================================================
    UI: HUD, banner, toasts, hints
    ========================================================= */
 let bannerT = 0, hintT = 0;
-function showBanner(v, dur = 3.5, head = '') {
+const running = () => state === 'play' || state === 'countdown' || state === 'dying';
+let lastBannerT = -99;
+function noteVerse(v) { if (R && v && !R.verses.some(x => x[1] === v[1])) R.verses.push(v); }
+// While running, scripture appears as a slim strip at the top, only for key moments, and never more than one at a time.
+// Every verse met on the run is kept and shown on the game-over screen, where there is time to read it.
+function showBanner(v, dur = 3.5, head = '', key = true) {
+  noteVerse(v);
+  if (running()) { if (!key && T - lastBannerT < 12) return; dur = Math.min(dur, 3); }
+  lastBannerT = T;
   $('bannerH').textContent = head; $('bannerH').classList.toggle('hide', !head);
   $('bannerT').textContent = '“' + v[0] + '”'; $('bannerR').textContent = v[1] + ' (KJV)';
   $('banner').classList.add('show'); bannerT = dur;
 }
-function toast(msg, cls = '', dur = 2600) {
+function toast(msg, cls = '', dur = 2600, key = false) {
+  if (running() && !key) return; // during a run only key messages pop up; the HUD shows the rest
+  if (running()) { $('toasts').innerHTML = ''; dur = Math.min(dur, 2200); }
   const el = document.createElement('div'); el.className = 'toast ' + cls; el.textContent = msg; $('toasts').appendChild(el);
-  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  while ($('toasts').children.length > (running() ? 1 : 3)) $('toasts').firstChild.remove();
   setTimeout(() => el.remove(), dur);
 }
 function hint(arrow, words, key) {
@@ -1926,7 +1937,8 @@ function gameOver(newBest, chDone, lvlUp) {
   ${R.scroll !== null ? `<div class="item own" style="margin-top:8px"><div class="e">📜</div><div class="tx"><b>Scroll found: ${SCROLLS[R.scroll].t}</b><span>Read it in your Scroll Journal.</span></div></div>` : ''}
   <div class="item ${S.daily.done === todayStr() ? 'own' : ''}" style="margin-top:8px"><div class="e">🎯</div><div class="tx"><b>${chDone ? 'Daily challenge complete! +' + DAILY_REWARD + ' manna' : 'Daily: ' + ch.d}</b><div class="prog"><div style="width:${(S.daily.done === todayStr() ? 1 : prog) * 100}%"></div></div></div></div>
   ${(() => { const nf = FRUITS.find(f => !has(f.id) && S.bank >= f.cost); return nf ? `<div class="item" style="margin-top:8px"><div class="e">🍇</div><div class="tx"><b>You can grow ${nf.name}!</b><span>You have 🍞 ${fmt(S.bank)}. Open Fruit on the menu.</span></div></div>` : ''; })()}
-  <blockquote>“${v[0]}”<cite>${v[1]} (KJV)</cite></blockquote>`,
+  ${R.unlocked.map(w => `<div class="item own" style="margin-top:8px"><div class="e">🔓</div><div class="tx"><b>${WORLD_INFO[w].e} ${WORLD_INFO[w].n} unlocked</b><span>You can now start your runs there.</span></div></div>`).join('')}
+  ${R.verses.length ? `<p class="small" style="margin:14px 0 0"><b>📖 Scripture from your run</b></p>${R.verses.slice(-4).map(x => `<blockquote>“${x[0]}”<cite>${x[1]} (KJV)</cite></blockquote>`).join('')}` : `<blockquote>“${v[0]}”<cite>${v[1]} (KJV)</cite></blockquote>`}`,
   [{ label: '↻ Run again', fn: () => { newRun(); state = 'menu'; startRun(); } }, { label: '📤 Share', ghost: true, keep: true, fn: shareRun }, { label: '👤 Change runner', ghost: true, fn: () => { toMenu(); openCreator(); } }, { label: 'Menu', ghost: true, fn: toMenu }]);
 }
 
