@@ -135,8 +135,8 @@ body.padon #toasts{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .modes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-bottom:6px}
 .modes .chip{min-height:36px;padding:6px 10px;font-size:13px;background:var(--glass);margin:1px}
 .modes .chip.on{background:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
-.tile{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:8px 4px;font-size:12px;font-weight:800;cursor:pointer;min-height:58px;position:relative}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}
+.tile{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:7px 2px;font-size:11px;font-weight:800;cursor:pointer;min-height:58px;position:relative}
 .tile i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
 .tile .dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff5a4a}
 </style>
@@ -157,6 +157,7 @@ body.padon #toasts{bottom:calc(env(safe-area-inset-bottom) + 96px)}
       <button class="tile" data-m="fruits"><i>🍇</i>Fruit</button>
       <button class="tile" data-m="scrolls"><i>📜</i>Journal</button>
       <button class="tile" data-m="ach"><i>🏆</i>Trophies</button>
+      <button class="tile" data-m="quiz"><i>📖</i>Quiz</button>
       <button class="tile" data-m="missions"><i>🎯</i>Missions</button>
       <button class="tile" data-m="daily"><i>📅</i>Daily<span class="dot hide" id="dailyDot"></span></button>
       <button class="tile" data-m="settings"><i>⚙️</i>Settings</button>
@@ -194,6 +195,11 @@ input[type=range]{width:160px;accent-color:var(--gold)}
 textarea{width:100%;height:90px;border-radius:10px;border:1px solid var(--line);background:#06122a;color:#fff;font:13px monospace;padding:8px;user-select:text;-webkit-user-select:text}
 .prog{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
 .prog div{height:100%;background:var(--gold)}
+
+.qopt{display:block;width:100%;text-align:left;margin:7px 0;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:16px;cursor:pointer;min-height:48px}
+.qopt.right{background:#2e7d32;border-color:#8be28f}
+.qopt.wrong{background:#8e2a2a;border-color:#ff9a8a}
+#vod{cursor:pointer}
 ul.help{padding-left:18px;line-height:1.5;font-size:15px;margin:0}
 </style>
 <div id="modal" class="hide"><div id="card"></div></div>

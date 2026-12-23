@@ -16,6 +16,8 @@ Every 1,500 m you turn a corner into the next world, with its own hymn, sounds, 
 - 🏞️ **The Jordan** (Joshua 3): walls of river water, tall reeds and the ark of the covenant.
 - 🧱 **Jericho** (Hebrews 11:30): towering walls with battlements, torches and Rahab's scarlet cord. Praise here and a great shout brings down every sin ahead (Joshua 6:20).
 
+- ⭐ **Bethlehem** (Luke 2, every December): a starry night town with lit windows and lanterns, sheep by the road, angels in the sky, the star going before you, and a nativity at the start. Bring **gold, frankincense and myrrh** to the King (Matthew 2:11).
+
 Reach a world once and you can start your runs there.
 
 ## Sin, temptation and the armour of God
@@ -29,8 +31,10 @@ Reach a world once and you can start your runs there.
 - **Choose your runner:** Bible heroes (Miriam, Joshua, Deborah, Young David, Ruth, Queen Esther, Daniel) or make your own: grown-up or child, 10 skin tones, eye colour, 14 hairstyles including head cloth, gele, braids and locs, glasses, beard, cross necklace, robes, dresses, ankara and kente.
 - **🐑 Companions:** a lamb (gathers manna from the next lane), a donkey (carries extra manna home) or a dove (fills your Spirit meter faster).
 - **Family players:** each child keeps their own runner and progress.
-- **Easy, Normal or Hard,** a guided first run that teaches each move, and on-screen **button controls** for little ones.
-- **🔥 Faith streak** multiplier, **🎯 missions** that level up your score multiplier, a **daily challenge**, a **daily gift**, 12 hidden **scrolls**, **🍇 Fruit of the Spirit** upgrades, **30 trophies**, 🦅 **head starts** and 🍞 **Save me**.
+- **🧸 Little ones** (very gentle, corners turn by themselves), **Easy, Normal or Hard,** a guided first run that teaches each move, and on-screen **button controls** for little ones.
+- **🔥 Faith streak** multiplier, **🎯 missions** that level up your score multiplier, a **daily challenge**, a **daily gift**, 12 hidden **scrolls**, **🍇 Fruit of the Spirit** upgrades, **32 trophies**, 🦅 **head starts** and 🍞 **Save me**.
+- **📖 Bible Quiz:** 40 questions on Exodus, Joshua, Christmas, the armour of God and more; right answers earn manna
+- **🔊 Read aloud:** hear the verses spoken, for young readers
 - **Settings:** sound, music style, graphics quality (auto-lowers on weaker phones), camera shake, swipe hints, vibration, controls, larger text and reduced motion.
 - **📤 Share your score**, and **💾 Save & transfer** progress between devices.
 

@@ -65,16 +65,19 @@ const SCROLLS = [
 const DAY_VERSES = [...MILESTONES, ...OVER_VERSES, ...SCROLLS.map(s => [s.v, s.r])];
 
 /* ---------- worlds: the journey from the Red Sea, through the wilderness, to Jericho ---------- */
-const WORLDS = ['sea', 'wild', 'jordan', 'jericho'], WORLD_LEN = 1500;
+const WORLDS = XMAS ? ['sea', 'wild', 'jordan', 'jericho', 'bethlehem'] : ['sea', 'wild', 'jordan', 'jericho'], WORLD_LEN = 1500;
 const WORLD_INFO = {
   sea: { n: 'The Red Sea', e: '🌊', v: ['And the children of Israel went into the midst of the sea upon the dry ground.', 'Exodus 14:22'], say: 'Go forward!' },
   wild: { n: 'The Wilderness', e: '🏜️', v: ['And thou shalt remember all the way which the LORD thy God led thee these forty years in the wilderness.', 'Deuteronomy 8:2'], say: 'Follow the cloud!' },
   jordan: { n: 'The Jordan', e: '🏞️', v: ['And the priests that bare the ark of the covenant of the LORD stood firm on dry ground in the midst of Jordan.', 'Joshua 3:17'], say: 'Cross over!' },
+  bethlehem: { n: 'Bethlehem', e: '⭐', v: ['For unto you is born this day in the city of David a Saviour, which is Christ the Lord.', 'Luke 2:11'], say: 'Glory to God!' },
   jericho: { n: 'Jericho', e: '🧱', v: ['By faith the walls of Jericho fell down, after they were compassed about seven days.', 'Hebrews 11:30'], say: 'Shout!' },
 };
 const WILD_PAL = { top: [52, 120, 210], mid: [140, 185, 235], hor: [250, 226, 182], fog: [236, 214, 176], light: 1.15, sun: [255, 242, 215] };
 const JORDAN_PAL = { top: [64, 132, 205], mid: [150, 196, 228], hor: [232, 236, 210], fog: [196, 214, 200], light: 1.1, sun: [255, 246, 226] };
-const SONG_FOR = { sea: 'Joyful, Joyful, We Adore Thee', wild: 'Amazing Grace', jordan: 'Joyful, Joyful, We Adore Thee', jericho: 'When the Saints Go Marching In' };
+const SONG_FOR = { sea: 'Joyful, Joyful, We Adore Thee', wild: 'Amazing Grace', jordan: 'Joyful, Joyful, We Adore Thee', jericho: 'When the Saints Go Marching In', bethlehem: 'Joy to the World' };
+const BETH_PAL = { top: [8, 12, 40], mid: [26, 32, 84], hor: [78, 64, 128], fog: [36, 34, 78], light: 0.78, sun: [200, 210, 255] };
+const MAGI = { gold: { e: '🪙', n: 'Gold' }, frank: { e: '🏺', n: 'Frankincense' }, myrrh: { e: '⚱️', n: 'Myrrh' } };
 const JERICHO_PAL = { top: [58, 70, 140], mid: [222, 132, 92], hor: [255, 198, 128], fog: [226, 160, 118], light: 1.0, sun: [255, 188, 128] };
 let startWorld = 0, curTheme = 'sea', worldEnter = 0;
 const themeAt = d => WORLDS[(startWorld + Math.floor(d / WORLD_LEN)) % WORLDS.length];
@@ -129,7 +132,7 @@ const DEFAULT_LOOK = { body: 'm', skin: '#8d5524', hair: '#141010', eyes: '#3b24
 function fresh() {
   return { v: 2, name: '', look: null, bank: 0, best: 0, bestDist: 0, fruits: [], ach: [], scrolls: [], gifts: [], top: [], hints: {}, mlevel: 1, mdone: [],
     stats: { runs: 0, manna: 0, dist: 0, jumps: 0, slides: 0, turns: 0, powers: 0, revives: 0, praise: 0, cut: 0, full: 0 },
-    set: { vol: 0.8, music: 0.5, style: 'fm', shake: true, quality: 'auto', hints: true, vibe: true, diff: 'normal', pad: false, text: 'normal', motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full' }, headstart: false, worlds: ['sea'], world: 'sea', pets: [], pet: null,
+    set: { speak: false, vol: 0.8, music: 0.5, style: 'fm', shake: true, quality: 'auto', hints: true, vibe: true, diff: 'normal', pad: false, text: 'normal', motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full' }, headstart: false, worlds: ['sea'], world: 'sea', pets: [], pet: null,
     daily: { last: null, streak: 0, done: null, gift: null } };
 }
 /* ---------- family players: each child keeps their own progress ---------- */
@@ -146,6 +149,7 @@ function load() {
   return fresh();
 }
 let S = load();
+if (XMAS && !S.worlds.includes('bethlehem')) S.worlds.push('bethlehem');
 function save() {
   try { localStorage.setItem(keyFor(PL.cur), JSON.stringify(S)); } catch (e) { /* ignore */ }
   const me = PL.list.find(x => x.id === PL.cur); if (me && me.name !== (S.name || '')) { me.name = S.name || ''; savePlayers(); }
@@ -197,6 +201,8 @@ const ACH = [
   { id: 'pet', e: '🐑', n: 'A Faithful Friend', d: 'Adopt a companion', c: () => S.pets.length >= 1 },
   { id: 'wild', e: '🏜️', n: 'Into the Wilderness', d: 'Reach the Wilderness', c: () => S.worlds.includes('wild') },
   { id: 'jordan', e: '🏞️', n: 'Cross the Jordan', d: 'Reach the Jordan River', c: () => S.worlds.includes('jordan') },
+  { id: 'magi', e: '🎁', n: 'Gifts for the King', d: 'Bring gold, frankincense and myrrh in one run', c: () => (S.stats.magi || 0) >= 1 },
+  { id: 'quiz', e: '📖', n: 'Bible Scholar', d: 'Score 5 out of 5 in the Bible quiz', c: () => (S.stats.quizPerfect || 0) >= 1 },
   { id: 'jericho', e: '🧱', n: 'Walls of Jericho', d: 'Reach Jericho', c: () => S.worlds.includes('jericho') },
   { id: 'praise10', e: '🙌', n: 'Song of Moses', d: 'Praise 10 times in total', c: () => S.stats.praise >= 10 },
 ];
@@ -537,7 +543,18 @@ MAT.desert = new THREE.MeshStandardMaterial({ map: sandTex, normalMap: sandNorma
 MAT.paving = new THREE.MeshStandardMaterial({ map: pavingTex, roughness: 0.85 });
 MAT.rimRock = std(0x9a4a2a, 0.95, 0, { flatShading: true }); MAT.merlon = std(0xc8b89a, 0.9);
 MAT.shrub = std(0x8a8a46, 0.95); MAT.palmTrunk = std(0x8a6a44, 0.9); MAT.palmLeaf = std(0x3f8a3a, 0.75, 0, { side: THREE.DoubleSide });
-MAT.window = new THREE.MeshBasicMaterial({ color: 0x1a120a }); MAT.cord = std(0xc1121f, 0.6); MAT.torch = std(0x5a3b1e, 0.9);
+MAT.window = new THREE.MeshBasicMaterial({ color: 0x1a120a }); MAT.windowLit = new THREE.MeshBasicMaterial({ color: 0xffc66a, toneMapped: false });
+MAT.lantern = std(0x3a2a18, 0.8); MAT.hay = std(0xe0b84a, 0.95); MAT.swaddle = std(0xf8f4ea, 0.8, 0, { emissive: 0xfff0c0, emissiveIntensity: 0.5 });
+const angelTex = canvasTex(128, 160, (g, w, h) => { // a glowing angel for the night sky
+  const gl = g.createRadialGradient(64, 70, 4, 64, 70, 70); gl.addColorStop(0, 'rgba(255,246,210,.9)'); gl.addColorStop(1, 'rgba(255,246,210,0)'); g.fillStyle = gl; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,.95)';
+  g.beginPath(); g.moveTo(64, 52); g.quadraticCurveTo(18, 30, 6, 74); g.quadraticCurveTo(34, 70, 56, 82); g.fill();
+  g.beginPath(); g.moveTo(64, 52); g.quadraticCurveTo(110, 30, 122, 74); g.quadraticCurveTo(94, 70, 72, 82); g.fill();
+  g.beginPath(); g.moveTo(64, 50); g.lineTo(40, 146); g.lineTo(88, 146); g.closePath(); g.fill();
+  g.beginPath(); g.arc(64, 40, 11, 0, 7); g.fill();
+  g.strokeStyle = '#ffd86b'; g.lineWidth = 4; g.beginPath(); g.ellipse(64, 24, 14, 5, 0, 0, 7); g.stroke();
+}, { wrap: false });
+MAT.angel = new THREE.SpriteMaterial({ map: angelTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); MAT.cord = std(0xc1121f, 0.6); MAT.torch = std(0x5a3b1e, 0.9);
 MAT.flame = new THREE.SpriteMaterial({ map: glowTex, color: 0xff9a3a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 /* living water: waves, caustic light, rising bubbles and foam, all in one shader */
 const WATER = { uTime: { value: 0 }, uLight: { value: 1 }, uFogColor: { value: new THREE.Color() }, uFogNear: { value: 40 }, uFogFar: { value: 150 }, uBub: { value: bubbleTex } };
@@ -647,7 +664,7 @@ for (let i = 0; i < MOTES; i++) { mp[i * 3] = rand(-3.4, 3.4); mp[i * 3 + 1] = r
 moteGeo.setAttribute('position', new THREE.BufferAttribute(mp, 3));
 const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ map: glowTex, color: 0xbfeaff, size: 0.07, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
 motes.frustumCulled = false; scene.add(motes);
-function setMotes(th) { motes.material.color.set(th === 'sea' ? 0xbfeaff : th === 'wild' ? 0xffe2b0 : th === 'jordan' ? 0xc8ffd8 : 0xffa050); }
+function setMotes(th) { motes.material.color.set(th === 'sea' ? 0xbfeaff : th === 'wild' ? 0xffe2b0 : th === 'jordan' ? 0xc8ffd8 : th === 'bethlehem' ? 0xfff1c2 : 0xffa050); }
 const cloudPillar = new THREE.Group(); // "by day in a pillar of a cloud" (Exodus 13:21)
 const cloudMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, fog: false });
 for (let i = 0; i < 9; i++) { const c = new THREE.Sprite(cloudMat); c.scale.set(rand(30, 44), rand(34, 46), 1); c.position.set(rand(-4, 4), 18 + i * 15, 0); cloudPillar.add(c); }
@@ -718,6 +735,21 @@ function themedWall(p, x, s0, s1, side) {
       for (let k = 0; k < 7; k++) { const f = new THREE.Mesh(GEO.frond, MAT.palmLeaf); f.position.set(lean * 6, y, 0); f.rotation.set(0, k / 7 * Math.PI * 2, -0.45); f.translateX(0.9); palm.add(f); }
       palm.position.set(x - side * rand(0.7, 1.1), 0, -rand(s0 + 3, s1 - 3)); palm.rotation.y = rand(0, 6); p.group.add(palm);
     }
+  } else if (th === 'bethlehem') { // the little town at night (Luke 2)
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, len), MAT.cap); p.geos.push(cap.geometry); cap.position.set(x, WALL_H + 0.17, z); p.group.add(cap);
+    for (let t = s0 + rand(1, 5); t < s1 - 1; t += rand(5, 9)) { // warm lit windows
+      const wy = rand(3.5, 11.5), w = new THREE.Mesh(GEO.window, Math.random() < 0.8 ? MAT.windowLit : MAT.window); w.rotation.y = rotY; w.position.set(x - side * 0.03, wy, -t); p.group.add(w);
+    }
+    for (let t = s0 + rand(3, 8); t < s1; t += rand(8, 12)) { // hanging lanterns
+      const ln = new THREE.Mesh(GEO.merlon, MAT.lantern); ln.scale.set(0.3, 0.42, 0.3); ln.position.set(x - side * 0.5, 3.4, -t); p.group.add(ln);
+      const fl = new THREE.Sprite(MAT.flame); fl.material = MAT.flame; fl.scale.setScalar(1.4); fl.position.set(x - side * 0.5, 3.4, -t); fl.userData.ph = rand(0, 6); p.group.add(fl); p.flames.push(fl);
+    }
+    for (let t = s0 + rand(6, 20); t < s1 - 4; t += rand(18, 30)) { // sheep resting by the road
+      const sh = sheep(); sh.position.set(x - side * rand(0.6, 0.9), 0, -t); sh.rotation.y = rand(0, 6); sh.scale.setScalar(rand(0.85, 1.1)); p.group.add(sh);
+    }
+    if (side < 0) for (let t = s0 + rand(10, 25); t < s1; t += rand(25, 40)) { // angels in the sky (Luke 2:13)
+      const a = new THREE.Sprite(MAT.angel); a.scale.set(4, 5, 1); a.position.set(rand(-3, 3), rand(19, 24), -t); a.userData.y0 = a.position.y; a.userData.ph = rand(0, 6); p.group.add(a); p.angels.push(a);
+    }
   } else {
     battlements(p, x, s0, s1);
     for (let t = s0 + rand(2, 8); t < s1; t += rand(9, 14)) { // torches
@@ -733,7 +765,7 @@ function themedWall(p, x, s0, s1, side) {
 function floorStrip(p, s0, s1) {
   const len = s1 - s0, z = -(s0 + s1) / 2;
   if (p.theme !== 'sea' && p.theme !== 'jordan') {
-    const jer = p.theme === 'jericho', g = uvScale(new THREE.PlaneGeometry(TW, len), jer ? TW / 3 : 2, jer ? len / 3 : len / 4.3); p.geos.push(g);
+    const jer = p.theme === 'jericho' || p.theme === 'bethlehem', g = uvScale(new THREE.PlaneGeometry(TW, len), jer ? TW / 3 : 2, jer ? len / 3 : len / 4.3); p.geos.push(g);
     const m = new THREE.Mesh(g, jer ? MAT.paving : MAT.desert); m.rotation.x = -Math.PI / 2; m.position.z = z; m.receiveShadow = true; p.group.add(m);
     return;
   }
@@ -754,7 +786,7 @@ function makePiece(prev) {
   const north = Math.abs(h) < 0.1;
   const turn = north ? (Math.random() < 0.5 ? 'L' : 'R') : (h > 0 ? 'R' : 'L'); // never doubles back on itself
   const L = !prev ? 150 : north ? rand(90, 150) : rand(60, 100);
-  const p = { h, ox, oz, L, turn, d0, first: !prev, theme: themeAt(d0), group: new THREE.Group(), items: [], fish: [], weeds: [], flames: [], geos: [] };
+  const p = { h, ox, oz, L, turn, d0, first: !prev, theme: themeAt(d0), group: new THREE.Group(), items: [], fish: [], weeds: [], flames: [], angels: [], humans: [], geos: [] };
   p.group.position.set(ox, 0, oz); p.group.rotation.y = h;
   const s0 = prev ? 0 : -45;
   floorStrip(p, s0, L + TW);
@@ -776,7 +808,7 @@ function makePiece(prev) {
   scene.add(p.group);
   return p;
 }
-function disposePiece(p) { scene.remove(p.group); p.geos.forEach(g => g.dispose()); (p.inst || []).forEach(im => im.dispose()); if (p.moses) { p.moses.children.forEach(c => c.material && c.material.map && c.material.map.dispose()); disposeHuman(p.moses); } }
+function disposePiece(p) { scene.remove(p.group); (p.humans || []).forEach(h => disposeHuman(h)); p.geos.forEach(g => g.dispose()); (p.inst || []).forEach(im => im.dispose()); if (p.moses) { p.moses.children.forEach(c => c.material && c.material.map && c.material.map.dispose()); disposeHuman(p.moses); } }
 function ensurePieces() { while (pieces.length - cur < 3) pieces.push(makePiece(pieces[pieces.length - 1])); }
 function resetTrack() {
   pieces.forEach(disposePiece); pieces = []; cur = 0;
@@ -800,7 +832,28 @@ function addArk(p) { // the ark of the covenant resting by the path (Joshua 3)
   const gl = glowSprite(0xffe08a, 4, 0.6); gl.position.y = 1.3; a.add(gl);
   a.position.set(2.6, 0, -9); a.rotation.y = 0.3; p.group.add(a);
 }
+let sheepTpl = null;
+function sheep() { if (!sheepTpl) sheepTpl = makePet('lamb'); return sheepTpl.clone(); }
+function addNativity(p) { // the stable, the manger, Mary and Joseph (Luke 2:7)
+  const st = new THREE.Group(), wood = MAT.wood;
+  for (const [x, z] of [[-1.1, -0.8], [1.1, -0.8], [-1.1, 0.8], [1.1, 0.8]]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.4, 0.14), wood); post.position.set(x, 1.2, z); st.add(post); }
+  for (const sd of [-1, 1]) { const rf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 1.15), MAT.hay); rf.position.set(0, 2.6, sd * 0.5); rf.rotation.x = sd * 0.5; st.add(rf); }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.3, 0.1), wood); back.position.set(0, 1.15, 0.85); st.add(back);
+  const mg = new THREE.Mesh(roundedBox(0.8, 0.35, 0.45, 0.04, 1), wood); mg.position.set(0, 0.45, 0); st.add(mg);
+  const hay = new THREE.Mesh(roundedBox(0.72, 0.12, 0.38, 0.05, 1), MAT.hay); hay.position.set(0, 0.66, 0); st.add(hay);
+  const baby = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.26, 4, 8), MAT.swaddle); baby.rotation.z = Math.PI / 2; baby.position.set(0, 0.76, 0); st.add(baby);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), std(0xa86b3c, 0.8)); head.position.set(0.22, 0.78, 0); st.add(head);
+  const gl = glowSprite(0xfff0c0, 2.6, 0.8); gl.position.set(0, 0.9, 0); st.add(gl);
+  st.position.set(-2.2, 0, 4.2); st.rotation.y = Math.PI; st.scale.setScalar(0.95); p.group.add(st);
+  const base = { pattern: 'plain', glasses: false, bag: false, watch: false, earrings: false };
+  const mary = makeHuman({ ...base, body: 'f', skin: '#a86b3c', outfit: 'robe', robeCol: '#2f5fb3', hairStyle: 'headcloth', clothCol: '#f5f5f5', hair: '#2b1a10' });
+  mary.position.set(-1.5, 0, 3.2); mary.rotation.y = Math.PI / 2 - 0.8; p.group.add(mary); p.humans.push(mary);
+  const jo = makeHuman({ ...base, body: 'm', skin: '#8d5524', outfit: 'robe', robeCol: '#7f5539', hairStyle: 'headcloth', clothCol: '#d8c39a', hair: '#2b1a10', beard: true, beardCol: '#2b1a10', staff: true });
+  jo.position.set(-3.0, 0, 2.9); jo.rotation.y = Math.PI / 2 - 0.3; p.group.add(jo); p.humans.push(jo); p.moses = jo; jo.userData.cheer = true;
+  const b = textSprite('Glory to God!'); b.position.set(0, 2.55, 0); jo.add(b);
+}
 function addLeader(p) { // Moses at the sea and in the wilderness, Joshua at the Jordan and Jericho
+  if (p.theme === 'bethlehem') return addNativity(p);
   const jos = p.theme === 'jericho' || p.theme === 'jordan';
   const m = makeHuman(jos ? { body: 'm', skin: '#8d5524', outfit: 'robe', robeCol: '#c1121f', hairStyle: 'short', hair: '#2b1a10', beard: true, beardCol: '#2b1a10', staff: false, pattern: 'plain', glasses: false, bag: false, watch: false, earrings: false }
     : { body: 'm', skin: '#a86b3c', outfit: 'robe', robeCol: '#7a4a2a', hairStyle: 'headcloth', clothCol: '#e9e1cf', hair: '#dcdcdc', beard: true, beardCol: '#e8e8e8', staff: true, pattern: 'plain', glasses: false, bag: false, watch: false, earrings: false });
@@ -870,6 +923,14 @@ function makeObstacle(type) {
   const word = pick(SIN_WORDS[type]), lb = wordLabel(word); lb.position.y = LABEL_Y[type]; g.add(lb); g.userData.word = word; g.userData.label = lb;
   const hz = new THREE.Sprite(MAT.haze); g.userData.haze = hz; const hs = { rock: 2.6, pool: 2.8, arch: 3.4, block: 4, wheel: 2.6, snake: 2.4 }[type];
   hz.scale.setScalar(hs); hz.position.y = type === 'block' ? 1.4 : type === 'arch' ? 1.3 : 0.6; hz.renderOrder = -1; g.add(hz);
+  return g;
+}
+function makeGift(type) { // gold, frankincense and myrrh (Matthew 2:11)
+  const g = new THREE.Group();
+  if (type === 'gold') { const c = new THREE.Mesh(roundedBox(0.6, 0.38, 0.42, 0.05, 2), MAT.armourGold); c.position.y = 0.9; g.add(c); const l = new THREE.Mesh(roundedBox(0.64, 0.12, 0.46, 0.04, 1), MAT.armourGold); l.position.y = 1.14; g.add(l); }
+  else if (type === 'frank') { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.55, 16), std(0xf1e6cf, 0.4, 0.2)); j.position.y = 0.9; g.add(j); const lid = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8, 0, 6.3, 0, 1.6), MAT.armourGold); lid.position.y = 1.17; g.add(lid); const sm = glowSprite(0xffffff, 1.2, 0.5); sm.position.y = 1.5; g.add(sm); }
+  else { const f = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), std(0x6a2a1a, 0.25, 0.3)); f.position.y = 0.88; g.add(f); const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.3, 10), MAT.armourGold); nk.position.y = 1.22; g.add(nk); }
+  const gl = glowSprite(0xffe08a, 2.6, 0.8); gl.position.y = 1; g.add(gl);
   return g;
 }
 function makeTempt(type) { // shiny on the outside: touch it and it costs you
@@ -956,6 +1017,7 @@ function addItem(p, obj, kind, type, lane, s, extra = {}) {
   const it = Object.assign({ obj, kind, type, lane, x: LANES[lane], s, hit: false, dead: false, depth: DEPTH[type] || 0.9 }, extra);
   p.items.push(it); return it;
 }
+let nextGiftAt = 60;
 let genSpeed = 14, nextPowerAt = 300, scrollAt = 99999, starAt = 99999;
 function pickPower() {
   const need = ARMOR.filter(a => !(R && R.armor.includes(a)));
@@ -1016,6 +1078,10 @@ function spawnRow(p, s, gap, sp, room = 99) {
     mannaLine(p, ml, s, row[ml]);
   }
   const at = p.d0 + s, ps = s - gap * 0.5;
+  if (p.theme === 'bethlehem' && R && R.magi.length < 3 && at >= nextGiftAt && ps > 12) {
+    const left = Object.keys(MAGI).filter(k => !R.magi.includes(k)); const t = pick(left);
+    addItem(p, makeGift(t), 'gift', t, ri(3), ps); nextGiftAt = at + rand(140, 240); return;
+  }
   if (at > 140 && Math.random() < 0.3 + lvl * 0.15 && s + gap * 0.45 < p.L - 12) { // temptation between rows
     const lanes = [0, 1, 2].filter(i => i !== ml), t = pick(['calf', 'fruit', 'silver']);
     addItem(p, makeTempt(t), 'tempt', t, pick(lanes), s + gap * 0.45);
@@ -1134,7 +1200,7 @@ const horseLegs = [], wheels = [];
    AUDIO (synth SFX + Kingdom Streetz music engine)
    ========================================================= */
 let actx = null, master = null, music = null, waterSrc = null, waterGain = null, noiseBuf = null, rumbleGain = null, ambLP = null;
-const AMB = { sea: [380, 0.05], wild: [900, 0.03], jordan: [460, 0.04], jericho: [260, 0.018] };
+const AMB = { sea: [380, 0.05], wild: [900, 0.03], jordan: [460, 0.04], jericho: [260, 0.018], bethlehem: [300, 0.012] };
 function ambOn() { if (!waterGain) return; const [f, g] = AMB[curTheme] || AMB.sea; ambLP.frequency.setTargetAtTime(f, actx.currentTime, 0.5); waterGain.gain.setTargetAtTime(g, actx.currentTime, 0.4); }
 const vib = ms => { if (S.set.vibe && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* not supported */ } };
 function initAudio() {
@@ -1204,6 +1270,7 @@ function setMusic(mode) { if (!music) return; music.setMode(S.set.style === 'off
    ========================================================= */
 const G = 34, JUMP_V = 11.5;
 const DIFFS = {
+  kids: { n: '🧸 Little ones', base: 9, max: 17, ramp: 0.08, lives: 3, turn: 10, dens: 0.6, score: 0.5, auto: true },
   easy: { n: 'Easy', base: 11, max: 24, ramp: 0.14, lives: 2, turn: 6, dens: 0.75, score: 0.75 },
   normal: { n: 'Normal', base: 14, max: 33, ramp: 0.22, lives: 1, turn: 0, dens: 1, score: 1 },
   hard: { n: 'Hard', base: 16, max: 38, ramp: 0.3, lives: 1, turn: -2, dens: 1.2, score: 1.5 },
@@ -1231,11 +1298,11 @@ function newRun() {
   BASE_SPEED = D().base; MAX_SPEED = D().max;
   tut = !S.tutDone && (S.stats.runs === 0 || S.tutAgain) ? { step: 0 } : null; timeScale = tsTarget = 1;
   startWorld = Math.max(0, WORLDS.indexOf(S.worlds.includes(S.world) ? S.world : 'sea'));
-  genSpeed = BASE_SPEED; nextPowerAt = rand(260, 400);
+  genSpeed = BASE_SPEED; nextPowerAt = rand(260, 400); nextGiftAt = 60;
   scrollAt = S.scrolls.length < SCROLLS.length ? rand(500, 1600) : 99999;
   starAt = XMAS ? rand(300, 1200) : 99999;
   R = { dist: 0, manna: 0, turns: 0, powers: 0, jumps: 0, slides: 0, stumbles: 0, blocked: 0, eagle: 0, score: 0, revived: false, newAch: [], scroll: null, spirit: 0, praise: 0, clean: 0, snakes: 0, mDone: [], spiritTold: false,
-    saves: 0, donkey: 0, verses: [], unlocked: [],
+    saves: 0, donkey: 0, verses: [], unlocked: [], magi: [],
     armor: [], armorN: 0, helmet: false, full: false, cut: 0, sins: 0, tempted: 0, exposed: 0, temptTold: false, gift: null, streak: 0, bestStreak: 0, bonus: 0, headstart: false };
   resetTrack();
   swordT = beltT = breastT = shoesT = graceT = fullT = 0; stumbleN = 0; jumpBuf = 0; cdT = 0;
@@ -1373,7 +1440,7 @@ function touchTempt(it) {
   const w = worldPos(pieces[cur], it.s, it.x, new THREE.Vector3());
   if (beltT > 0 || fullT > 0) { R.manna += 5; R.exposed++; sfx('manna'); fx.sparkle(w.x, 1, w.z, '#ffe39a', 14); toast('🥋 The Belt of Truth exposed it: +5 manna'); return; }
   if (shieldT > 0) { shieldT = 0; R.blocked++; sfx('smash'); fx.sparkle(w.x, 1, w.z, '#8cc8ff', 18); toast('🛡️ Your Shield of Faith quenched it!'); checkAch(); return; }
-  R.tempted++; breakStreak(); const lost = Math.min(15, R.manna); R.manna -= lost; R.spirit = Math.max(0, R.spirit - 0.5);
+  R.tempted++; breakStreak(); const lost = Math.min(D().auto ? 5 : 15, R.manna); R.manna -= lost; R.spirit = Math.max(0, R.spirit - 0.5);
   fx.sparkle(w.x, 1, w.z, '#b05cff', 16); vib(60);
   if (!R.temptTold) { R.temptTold = true; showBanner(['Resist the devil, and he will flee from you.', 'James 4:7'], 3.5, '⚠️ Temptation!'); }
   stumble('tempt', '', true); toast(`⚠️ Temptation! −${lost} manna`, '', 1800, true);
@@ -1494,6 +1561,7 @@ function update(dt) {
   for (const pc of pieces) {
     for (const f of pc.fish) { f.position.z += f.userData.sp * dt; if (f.position.z > f.userData.z1) f.position.z = f.userData.z0; else if (f.position.z < f.userData.z0) f.position.z = f.userData.z1; f.position.y = f.userData.y0 + Math.sin(T * 1.5 + f.userData.ph) * 0.3; }
     for (const w of pc.weeds) w.rotation.z = Math.sin(T * 1.3 + w.position.z) * 0.12;
+    for (const a of pc.angels) a.position.y = a.userData.y0 + Math.sin(T * 0.8 + a.userData.ph) * 0.6;
     for (const f of pc.flames) f.scale.set(1.1 + Math.sin(T * 13 + f.userData.ph) * 0.15, 1.3 + Math.sin(T * 17 + f.userData.ph) * 0.2, 1);
     if (pc.moses) pc.moses.userData.cheer = true;
     if (pc.moses) animateHuman(pc.moses, 0, dt);
@@ -1506,7 +1574,7 @@ function update(dt) {
         it.obj.userData.segs.forEach((sg, i) => { sg.position.x = Math.sin(T * 9 + i * 0.8) * 0.1; });
       } else if (it.kind === 'power' && it.obj.userData.dove) it.obj.userData.dove.children.forEach((c, i) => { if (i > 2) c.rotation.z = (i === 3 ? 1 : -1) * (0.35 + Math.sin(T * 10) * 0.5); });
       else if (it.kind === 'tempt') it.obj.rotation.y += dt * 0.8;
-      if (it.kind === 'power' || it.kind === 'scroll' || it.kind === 'star') { it.obj.rotation.y += dt * 2; it.obj.position.y = Math.sin(T * 3) * 0.15; }
+      if (it.kind === 'power' || it.kind === 'scroll' || it.kind === 'star' || it.kind === 'gift') { it.obj.rotation.y += dt * 2; it.obj.position.y = Math.sin(T * 3) * 0.15; }
     }
   }
   WATER.uTime.value += dt; causticTex.offset.x += dt * 0.03; causticTex.offset.y += dt * 0.02;
@@ -1526,9 +1594,10 @@ function update(dt) {
   tod = lerp(tod, want, Math.min(1, dt * 0.5));
   skyDrawT -= dt;
   if (skyDrawT <= 0) {
-    skyDrawT = 0.25; const tgt = th === 'sea' ? palette(tod) : th === 'wild' ? WILD_PAL : th === 'jordan' ? JORDAN_PAL : JERICHO_PAL;
+    skyDrawT = 0.25; const tgt = th === 'sea' ? palette(tod) : th === 'wild' ? WILD_PAL : th === 'jordan' ? JORDAN_PAL : th === 'bethlehem' ? BETH_PAL : JERICHO_PAL;
     for (const k of ['top', 'mid', 'hor', 'fog', 'sun']) curPal[k] = curPal[k].map((v, i) => Math.round(v + (tgt[k][i] - v) * 0.3));
     curPal.light += (tgt.light - curPal.light) * 0.3; drawSky(curPal);
+    if (th === 'bethlehem') { SKY.uNight.value = 1; moon.material.opacity = 0.35; }
     if (stormK > 0.01) { scene.fog.color.lerp(new THREE.Color(0.78, 0.52, 0.28), stormK * 0.8); WATER.uFogColor.value.copy(scene.fog.color); }
   }
   cloudMat.opacity = lerp(cloudMat.opacity, th === 'wild' ? 0.55 : 0, Math.min(1, dt * 0.8));
@@ -1565,7 +1634,11 @@ function update(dt) {
   if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov = lerp(camera.fov, wantFov, Math.min(1, dt * 3)); camera.updateProjectionMatrix(); }
   stars.position.copy(camera.position);
   moon.position.set(camera.position.x - 120, camera.position.y + 110, camera.position.z - 200);
-  if (xmasStar) { xmasStar.position.set(camera.position.x + 90, camera.position.y + 95, camera.position.z - 220); xmasStar.material.opacity = 0.8 + Math.sin(T * 2) * 0.2; }
+  if (xmasStar) { // the star goes before you (Matthew 2:9)
+    const [sx, sz] = dirOf(camH), beth = (state === 'menu' ? pieces[0].theme : curTheme) === 'bethlehem';
+    xmasStar.position.set(camera.position.x + sx * 220, camera.position.y + (beth ? 70 : 95), camera.position.z + sz * 220);
+    xmasStar.scale.setScalar(beth ? 70 : 34); xmasStar.material.opacity = 0.8 + Math.sin(T * 2) * 0.2;
+  }
   sun.position.set(tmpV.x + 8, 18, tmpV.z + 6); sun.target.position.set(tmpV.x, 0, tmpV.z);
 
   // UI timers
@@ -1618,7 +1691,7 @@ function updatePlay(dt) {
 
   // corners
   const p = pieces[cur];
-  if ((turnQueued || eagleT > 0) && s >= p.L + HW) { if (!turnQueued) { turnQueued = p.turn; sfx('turn'); } doTurn(); }
+  if ((turnQueued || eagleT > 0 || D().auto) && s >= p.L + HW) { if (!turnQueued) { turnQueued = p.turn; sfx('turn'); } doTurn(); } // Little ones: corners turn by themselves
   else if (s > p.L + TW - 1.0) { crashed = true; s = p.L + TW - 1.0; die(); return eff; }
   if (S.set.hints && hintCool <= 0) {
     const pc = pieces[cur];
@@ -1678,6 +1751,10 @@ function updatePlay(dt) {
       } else if (it.kind === 'scroll') {
         const left = SCROLLS.map((_, i) => i).filter(i => !S.scrolls.includes(i)), id = pick(left);
         if (id !== undefined) { S.scrolls.push(id); R.scroll = id; save(); sfx('scroll'); fx.sparkle(tmpV2.x, 1.2, tmpV2.z, '#fff0b0', 26); showBanner([SCROLLS[id].v, SCROLLS[id].r], 5, `📜 Scroll found: ${SCROLLS[id].t}`); }
+      } else if (it.kind === 'gift') {
+        if (!R.magi.includes(it.type)) R.magi.push(it.type); R.manna += 20; sfx('scroll'); fx.sparkle(tmpV2.x, 1.2, tmpV2.z, '#ffe08a', 22);
+        if (R.magi.length < 3) toast(`${MAGI[it.type].e} ${MAGI[it.type].n} for the King! (${R.magi.length} of 3)`, 'ach', 1800, true);
+        else { R.manna += 150; S.stats.magi = (S.stats.magi || 0) + 1; fx.confetti(tmpV2.x, tmpV2.z); vib([40, 40, 40]); showBanner(['They presented unto him gifts; gold, and frankincense, and myrrh.', 'Matthew 2:11'], 3.5, '🎁 Gifts for the King! +150 manna'); }
       } else if (it.kind === 'star') {
         R.manna += 50; sfx('scroll'); fx.confetti(tmpV2.x, tmpV2.z); showBanner(['When they saw the star, they rejoiced with exceeding great joy.', 'Matthew 2:10'], 3, '⭐ Christmas star +50 manna', false);
       }
@@ -1726,6 +1803,19 @@ function tutorialStep() {
    UI: HUD, banner, toasts, hints
    ========================================================= */
 let bannerT = 0, hintT = 0;
+/* ---------- read aloud: for young readers ---------- */
+let voice = null;
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const vs = speechSynthesis.getVoices(); return vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if ('speechSynthesis' in window) { voice = pickVoice(); speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); }; }
+const sayRef = r => r.replace(/(\d+):(\d+)(?:-(\d+))?/, (m, c, a, b) => `chapter ${c}, verse ${a}${b ? ' to ' + b : ''}`);
+function speak(text) {
+  if (!('speechSynthesis' in window)) { toast('Reading aloud is not available on this device'); return; }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.pitch = 1.05; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch (e) { /* not available */ }
+}
+const sayVerse = v => speak(`${v[0]} ${sayRef(v[1])}.`);
 const running = () => state === 'play' || state === 'countdown' || state === 'dying';
 let lastBannerT = -99;
 function noteVerse(v) { if (R && v && !R.verses.some(x => x[1] === v[1])) R.verses.push(v); }
@@ -1738,6 +1828,7 @@ function showBanner(v, dur = 3.5, head = '', key = true) {
   $('bannerH').textContent = head; $('bannerH').classList.toggle('hide', !head);
   $('bannerT').textContent = '“' + v[0] + '”'; $('bannerR').textContent = v[1] + ' (KJV)';
   $('banner').classList.add('show'); bannerT = dur;
+  if (S.set.speak) sayVerse(v);
 }
 function toast(msg, cls = '', dur = 2600, key = false) {
   if (running() && !key) return; // during a run only key messages pop up; the HUD shows the rest
@@ -1784,8 +1875,8 @@ function closeModal() { $('modal').classList.add('hide'); }
 function renderModes() {
   $('modes').innerHTML = Object.entries(DIFFS).map(([k, d]) => `<button class="chip ${S.set.diff === k ? 'on' : ''}" data-diff="${k}">${d.n}</button>`).join('')
     + `<button class="chip ${S.headstart ? 'on' : ''}" id="hsBtn" ${S.bank < HEADSTART_COST && !S.headstart ? 'disabled' : ''}>🦅 Head start · 🍞${HEADSTART_COST}</button>`;
-  $('modes').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { S.set.diff = b.dataset.diff; save(); sfx('click'); renderModes(); toast({ easy: 'Easy: slower, gentler, and you can stumble 3 times. Great for children!', normal: 'Normal: the classic run.', hard: 'Hard: faster and busier. Scores ×1.5!' }[S.set.diff]); });
-  $('worldSel').innerHTML = WORLDS.map(w => { const open = S.worlds.includes(w); return `<button class="chip ${S.world === w ? 'on' : ''}" data-world="${w}" ${open ? '' : 'disabled'}>${open ? WORLD_INFO[w].e : '🔒'} ${{ sea: 'Sea', wild: 'Desert', jordan: 'Jordan', jericho: 'Jericho' }[w]}</button>`; }).join('');
+  $('modes').querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { S.set.diff = b.dataset.diff; save(); sfx('click'); renderModes(); toast({ kids: 'Little ones: very gentle, corners turn by themselves, and you can stumble 4 times.', easy: 'Easy: slower, gentler, and you can stumble 3 times.', normal: 'Normal: the classic run.', hard: 'Hard: faster and busier. Scores ×1.5!' }[S.set.diff]); });
+  $('worldSel').innerHTML = WORLDS.map(w => { const open = S.worlds.includes(w); return `<button class="chip ${S.world === w ? 'on' : ''}" data-world="${w}" ${open ? '' : 'disabled'}>${open ? WORLD_INFO[w].e : '🔒'} ${{ sea: 'Sea', wild: 'Desert', jordan: 'Jordan', jericho: 'Jericho', bethlehem: 'Bethlehem' }[w]}</button>`; }).join('');
   $('worldSel').querySelectorAll('[data-world]').forEach(b => b.onclick = () => { if (S.world === b.dataset.world) return; S.world = b.dataset.world; save(); sfx('click'); newRun(); renderModes(); toast(`${WORLD_INFO[S.world].e} Your runs start in ${WORLD_INFO[S.world].n}`); });
   $('hsBtn').onclick = () => { S.headstart = !S.headstart; save(); sfx('click'); renderModes(); if (S.headstart) toast(`🦅 Your next runs start soaring on eagles' wings (🍞${HEADSTART_COST} each)`); };
 }
@@ -1794,7 +1885,8 @@ function renderMenu() {
   $('playerBtn').textContent = '👤 ' + (S.name || 'Player ' + (PL.list.findIndex(x => x.id === PL.cur) + 1));
   $('mBank').textContent = fmt(S.bank); $('mBest').textContent = fmt(S.best); $('mMult').textContent = '×' + mult(); $('hMult').textContent = '×' + mult();
   const v = DAY_VERSES[dayIndex() % DAY_VERSES.length];
-  $('vod').innerHTML = `“${esc(v[0])}”<b>Verse of the day · ${esc(v[1])} (KJV)</b>`;
+  $('vod').innerHTML = `“${esc(v[0])}”<b>Verse of the day · ${esc(v[1])} (KJV) · 🔊 tap to listen</b>`;
+  $('vod').onclick = () => { initAudio(); sayVerse(v); };
   $('dailyDot').classList.toggle('hide', S.daily.done === todayStr());
 }
 const back = { label: 'Back', ghost: true };
@@ -1810,13 +1902,14 @@ function scrollsMenu() {
     ? `<div class="item own"><div class="e">🎁</div><div class="tx"><b>${g.t}</b><span>${g.d}</span></div></div>`
     : `<div class="item lock"><div class="e">❔</div><div class="tx"><b>Gift of the Spirit</b><span>Fill the Spirit meter and praise to receive it.</span></div></div>`).join('');
   const rows = SCROLLS.map((sc, i) => S.scrolls.includes(i)
-    ? `<div class="item own"><div class="e">📜</div><div class="tx"><b>${sc.t}</b><span style="font-family:Georgia,serif;font-style:italic">“${sc.v}”</span><br><small style="color:var(--gold);font-weight:800">${sc.r} (KJV)</small></div></div>`
+    ? `<div class="item own" data-say="${i}" style="cursor:pointer"><div class="e">📜</div><div class="tx"><b>${sc.t} 🔊</b><span style="font-family:Georgia,serif;font-style:italic">“${sc.v}”</span><br><small style="color:var(--gold);font-weight:800">${sc.r} (KJV)</small></div></div>`
     : `<div class="item lock"><div class="e">❔</div><div class="tx"><b>Hidden scroll</b><span>Look for a glowing scroll as you run.</span></div></div>`).join('');
   modal(`<h2>Journal</h2>
   <p class="small"><b>Gifts of the Spirit</b> · ${S.gifts.length} of ${GIFTS.length} received</p><div class="list">${gifts}</div>
   <blockquote>“Now there are diversities of gifts, but the same Spirit.”<cite>1 Corinthians 12:4 (KJV)</cite></blockquote>
   <p class="small" style="margin-top:14px"><b>Hidden scrolls</b> · ${S.scrolls.length} of ${SCROLLS.length} found. One may appear on any run.</p><div class="list">${rows}</div>
   <p class="small" style="margin-top:14px"><b>The armour of God</b> (Ephesians 6:13-17)</p><div class="list">${[...ARMOR, 'grace', 'dove', 'staff'].map(k => `<div class="item"><div class="e">${PW[k].e}</div><div class="tx"><b>${PW[k].n}</b><span>${PW[k].d}.</span></div></div>`).join('')}</div>`, [back]);
+  $('card').querySelectorAll('[data-say]').forEach(el => el.onclick = () => { const sc = SCROLLS[+el.dataset.say]; sayVerse([sc.v, sc.r]); });
 }
 function achMenu() {
   const top = S.top.length ? `<div class="list" style="margin-bottom:12px">${S.top.map((t, i) => `<div class="item"><div class="e">${['🥇', '🥈', '🥉', '4', '5'][i]}</div><div class="tx"><b>${fmt(t.sc)} points</b><span>${fmt(t.d)} m · ${t.m} manna · ${t.t}</span></div></div>`).join('')}</div>` : '';
@@ -1849,6 +1942,7 @@ function settingsMenu() {
   <div class="set"><label>Swipe hints</label><div>${chips('hints', [[true, 'On'], [false, 'Off']])}</div></div>
   <div class="set"><label>Vibration</label><div>${chips('vibe', [[true, 'On'], [false, 'Off']])}</div></div>
   <div class="set"><label>Controls</label><div>${chips('pad', [[false, 'Swipe'], [true, 'Buttons']])}</div></div>
+  <div class="set"><label>Read verses aloud</label><div>${chips('speak', [[false, 'Off'], [true, 'On']])}</div></div>
   <div class="set"><label>Text size</label><div>${chips('text', [['normal', 'Normal'], ['large', 'Large']])}</div></div>
   <div class="set"><label>Motion</label><div>${chips('motion', [['full', 'Full'], ['reduced', 'Reduced']])}</div></div>
   ${state === 'menu' ? '<div class="btns"><button class="btn ghost" id="toSave">💾 Save & transfer</button></div>' : ''}`, [{ label: 'Done', fn: () => { if (state === 'paused') pauseMenu(); } }]);
@@ -1868,6 +1962,10 @@ function helpMenu() {
   <li>🙌 Praise works differently in each world: soar at the Red Sea, call down manna in the Wilderness, and at Jericho a great shout brings down every sin ahead!</li>
   <li>🐑 Adopt a <b>companion</b> on the My runner screen: a lamb gathers manna from the next lane, a donkey carries extra manna home, and a dove fills your Spirit meter faster.</li>
   <li>🍞 Caught? You can spend manna to <b>Save me</b> and keep running. It costs more each time in the same run.</li>
+  <li>🧸 <b>Little ones</b> mode is very gentle: slow, few obstacles, corners turn by themselves, and you can stumble four times.</li>
+  <li>📖 Try the <b>Bible Quiz</b> on the menu: 5 questions a round, 🍞 5 manna for each right answer (3 paid rounds a day).</li>
+  <li>🔊 Turn on <b>Read verses aloud</b> in Settings, tap the verse of the day, or tap 🔊 Listen after a run to hear the Scripture.</li>
+  ${XMAS ? '<li>⭐ <b>Christmas in Bethlehem:</b> choose the Bethlehem world on the menu. Follow the star and bring gold, frankincense and myrrh to the King!</li>' : ''}
   <li>🌊 → 🏜️ → 🏞️ → 🧱 Every 1,500 m you turn a corner into a new world: the <b>Red Sea</b>, the <b>Wilderness</b> (follow the pillar of cloud, look out for extra manna, and keep going through the sandstorms), the <b>Jordan River</b> (where the ark of the covenant waits) and <b>Jericho</b>. Once you've reached a world you can start there.</li>
   <li><b>Swipe up</b> to jump over rocks and pools. Keyboard: ↑, W or Space.</li>
   <li><b>Swipe down</b> to slide under coral arches. Keyboard: ↓ or S.</li>
@@ -1938,8 +2036,9 @@ function gameOver(newBest, chDone, lvlUp) {
   <div class="item ${S.daily.done === todayStr() ? 'own' : ''}" style="margin-top:8px"><div class="e">🎯</div><div class="tx"><b>${chDone ? 'Daily challenge complete! +' + DAILY_REWARD + ' manna' : 'Daily: ' + ch.d}</b><div class="prog"><div style="width:${(S.daily.done === todayStr() ? 1 : prog) * 100}%"></div></div></div></div>
   ${(() => { const nf = FRUITS.find(f => !has(f.id) && S.bank >= f.cost); return nf ? `<div class="item" style="margin-top:8px"><div class="e">🍇</div><div class="tx"><b>You can grow ${nf.name}!</b><span>You have 🍞 ${fmt(S.bank)}. Open Fruit on the menu.</span></div></div>` : ''; })()}
   ${R.unlocked.map(w => `<div class="item own" style="margin-top:8px"><div class="e">🔓</div><div class="tx"><b>${WORLD_INFO[w].e} ${WORLD_INFO[w].n} unlocked</b><span>You can now start your runs there.</span></div></div>`).join('')}
-  ${R.verses.length ? `<p class="small" style="margin:14px 0 0"><b>📖 Scripture from your run</b></p>${R.verses.slice(-4).map(x => `<blockquote>“${x[0]}”<cite>${x[1]} (KJV)</cite></blockquote>`).join('')}` : `<blockquote>“${v[0]}”<cite>${v[1]} (KJV)</cite></blockquote>`}`,
+  ${R.verses.length ? `<p class="small" style="margin:14px 0 0"><b>📖 Scripture from your run</b> <button class="chip" id="listenBtn">🔊 Listen</button></p>${R.verses.slice(-4).map(x => `<blockquote>“${x[0]}”<cite>${x[1]} (KJV)</cite></blockquote>`).join('')}` : `<blockquote>“${v[0]}”<cite>${v[1]} (KJV)</cite></blockquote>`}`,
   [{ label: '↻ Run again', fn: () => { newRun(); state = 'menu'; startRun(); } }, { label: '📤 Share', ghost: true, keep: true, fn: shareRun }, { label: '👤 Change runner', ghost: true, fn: () => { toMenu(); openCreator(); } }, { label: 'Menu', ghost: true, fn: toMenu }]);
+  if ($('listenBtn')) $('listenBtn').onclick = () => speak(R.verses.slice(-4).map(x => `${x[0]} ${sayRef(x[1])}.`).join(' '));
 }
 
 function shareRun() {
@@ -1973,6 +2072,83 @@ function switchPlayer(id) {
   document.body.classList.toggle('bigtext', S.set.text === 'large');
   buildHero(); buildPet(); newRun(); renderMenu();
   const gift = dailyGift(); if (gift) setTimeout(() => toast(`🎁 Daily gift: +${gift} manna`, 'ach', 3000), 600);
+}
+/* ---------- Bible quiz: learn the stories, earn manna ---------- */
+const QUIZ = [
+  ['Who led the Israelites out of Egypt?', 'Moses', ['Aaron', 'David', 'Noah'], 'Exodus 3:10'],
+  ['What did God part so the Israelites could cross on dry ground?', 'The Red Sea', ['The River Nile', 'The Dead Sea', 'The Sea of Galilee'], 'Exodus 14:21'],
+  ['What did Moses stretch out over the sea?', 'His hand, holding his rod', ['A sword', 'A flag', 'A trumpet'], 'Exodus 14:16'],
+  ['What led Israel by night in the wilderness?', 'A pillar of fire', ['A bright moon', 'A lamp', 'A rainbow'], 'Exodus 13:21'],
+  ['What led Israel by day in the wilderness?', 'A pillar of cloud', ['A flock of birds', 'A map', 'The sun'], 'Exodus 13:21'],
+  ['What bread did God send from heaven in the wilderness?', 'Manna', ['Pancakes', 'Loaves from Egypt', 'Figs'], 'Exodus 16:15'],
+  ['What did Moses strike to bring out water for the people?', 'A rock', ['A tree', 'The ground', 'A well'], 'Exodus 17:6'],
+  ['At Elim there were twelve wells of water and how many palm trees?', 'Seventy', ['Seven', 'Twelve', 'Forty'], 'Exodus 15:27'],
+  ['Who was Moses’ sister who sang and danced with a timbrel?', 'Miriam', ['Deborah', 'Ruth', 'Rahab'], 'Exodus 15:20'],
+  ['What did the people make while Moses was up the mountain?', 'A golden calf', ['A boat', 'A tower', 'A tent'], 'Exodus 32:4'],
+  ['On which mountain did God give the Ten Commandments?', 'Mount Sinai', ['Mount Carmel', 'Mount Zion', 'Mount Ararat'], 'Exodus 19:20'],
+  ['How many commandments did God give Moses?', 'Ten', ['Seven', 'Twelve', 'Three'], 'Exodus 34:28'],
+  ['How many years did Israel wander in the wilderness?', 'Forty', ['Seven', 'Twelve', 'One hundred'], 'Deuteronomy 8:2'],
+  ['Who led Israel into the Promised Land after Moses?', 'Joshua', ['Caleb', 'Samuel', 'Gideon'], 'Joshua 1:2'],
+  ['Which river did Israel cross into the Promised Land?', 'The Jordan', ['The Euphrates', 'The Nile', 'The Tigris'], 'Joshua 3:17'],
+  ['Who carried the ark of the covenant into the river Jordan?', 'The priests', ['The soldiers', 'The children', 'The kings'], 'Joshua 3:15'],
+  ['How many stones were taken out of the Jordan as a memorial?', 'Twelve', ['Seven', 'Three', 'Forty'], 'Joshua 4:3'],
+  ['How many days did Israel march around Jericho?', 'Seven', ['Three', 'Forty', 'Twelve'], 'Joshua 6:15'],
+  ['What happened when the people shouted at Jericho?', 'The wall fell down flat', ['It started to rain', 'The gates opened', 'An earthquake split the city'], 'Joshua 6:20'],
+  ['What did Rahab tie in her window?', 'A scarlet cord', ['A white flag', 'A lamp', 'A golden ring'], 'Joshua 2:18'],
+  ['In which town was Jesus born?', 'Bethlehem', ['Nazareth', 'Jerusalem', 'Jericho'], 'Luke 2:4-7'],
+  ['Where did Mary lay baby Jesus?', 'In a manger', ['In a cradle', 'In a palace', 'In a boat'], 'Luke 2:7'],
+  ['Who told the shepherds that Jesus was born?', 'An angel of the Lord', ['A king', 'The wise men', 'A priest'], 'Luke 2:9-11'],
+  ['What did the wise men follow to find Jesus?', 'A star', ['A river', 'A shepherd', 'A cloud'], 'Matthew 2:9'],
+  ['What gifts did the wise men bring?', 'Gold, frankincense and myrrh', ['Silver, bread and wine', 'Sheep, goats and doves', 'Robes, rings and shoes'], 'Matthew 2:11'],
+  ['What was the name of Jesus’ mother?', 'Mary', ['Martha', 'Elizabeth', 'Hannah'], 'Luke 1:30-31'],
+  ['Joseph and Mary travelled to Bethlehem from which town?', 'Nazareth', ['Jerusalem', 'Capernaum', 'Jericho'], 'Luke 2:4'],
+  ['In the armour of God, what is the sword of the Spirit?', 'The word of God', ['A real sword', 'Our thoughts', 'Our strength'], 'Ephesians 6:17'],
+  ['The shield of faith quenches what?', 'The fiery darts of the wicked', ['Thirst', 'Fear of the dark', 'Fire in the house'], 'Ephesians 6:16'],
+  ['In the armour of God, the belt (girdle) is made of what?', 'Truth', ['Gold', 'Leather', 'Peace'], 'Ephesians 6:14'],
+  ['In the armour of God, the helmet is the helmet of what?', 'Salvation', ['Strength', 'Wisdom', 'Courage'], 'Ephesians 6:17'],
+  ['In the armour of God, the breastplate is the breastplate of what?', 'Righteousness', ['Iron', 'Love', 'Hope'], 'Ephesians 6:14'],
+  ['Which of these is NOT a fruit of the Spirit?', 'Anger', ['Love', 'Joy', 'Peace'], 'Galatians 5:22-23'],
+  ['“Resist the devil, and he will…”', 'flee from you', ['fight you', 'follow you', 'laugh at you'], 'James 4:7'],
+  ['“They shall mount up with wings as…”', 'eagles', ['doves', 'angels', 'sparrows'], 'Isaiah 40:31'],
+  ['God told Moses to tell the people to go… what?', 'Forward', ['Back to Egypt', 'To sleep', 'Around the sea'], 'Exodus 14:15'],
+  ['Who defeated the giant Goliath?', 'David', ['Saul', 'Samson', 'Joshua'], '1 Samuel 17:50'],
+  ['Who was kept safe in the lions’ den?', 'Daniel', ['Jonah', 'Elijah', 'Joseph'], 'Daniel 6:22'],
+  ['Which queen bravely saved her people?', 'Esther', ['Sheba', 'Jezebel', 'Ruth'], 'Esther 4:14'],
+  ['Who said to Naomi, “whither thou goest, I will go”?', 'Ruth', ['Orpah', 'Miriam', 'Mary'], 'Ruth 1:16'],
+];
+const QUIZ_LEN = 5, QUIZ_PAY = 5, QUIZ_ROUNDS = 3;
+function quizMenu() {
+  const t = todayStr(); if (!S.quiz || S.quiz.day !== t) S.quiz = { day: t, rounds: 0 };
+  const paid = S.quiz.rounds < QUIZ_ROUNDS;
+  const qs = QUIZ.slice().sort(() => Math.random() - 0.5).slice(0, QUIZ_LEN);
+  let i = 0, right = 0;
+  const ask = () => {
+    const [q, a, w, r] = qs[i], opts = [a, ...w].sort(() => Math.random() - 0.5);
+    modal(`<h2>Bible Quiz</h2><p class="small">Question ${i + 1} of ${QUIZ_LEN} · ${paid ? `🍞 ${QUIZ_PAY} manna for each right answer` : 'Practice round (manna is paid for 3 rounds a day)'}</p>
+    <p style="font-weight:900;font-size:19px;line-height:1.35;margin:6px 0 10px">${esc(q)} <button class="chip" id="qSay" aria-label="Read the question aloud">🔊</button></p>
+    ${opts.map((o, k) => `<button class="qopt" data-o="${k}">${esc(o)}</button>`).join('')}<p class="small" id="qInfo" style="min-height:22px;margin-top:8px"></p>`, [{ label: 'Stop', ghost: true }]);
+    $('qSay').onclick = () => speak(`${q} ${opts.map((o, k) => (k ? 'or, ' : '') + o).join('. ')}?`);
+    $('card').querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+      if ($('card').dataset.answered === String(i)) return; $('card').dataset.answered = String(i);
+      const ok = opts[+b.dataset.o] === a; if (ok) right++;
+      $('card').querySelectorAll('[data-o]').forEach(x => { if (opts[+x.dataset.o] === a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); x.disabled = true; });
+      sfx(ok ? 'ach' : 'stumble');
+      $('qInfo').innerHTML = `${ok ? '✅ Well done!' : `The answer is <b>${esc(a)}</b>.`} <span style="color:var(--gold)">${r} (KJV)</span>`;
+      const nb = document.createElement('button'); nb.className = 'btn'; nb.textContent = i + 1 < QUIZ_LEN ? 'Next ›' : 'Finish'; nb.style.marginTop = '10px';
+      nb.onclick = () => { i++; if (i < QUIZ_LEN) ask(); else finish(); }; $('qInfo').after(nb);
+    });
+  };
+  const finish = () => {
+    let won = 0;
+    if (paid) { won = right * QUIZ_PAY + (right === QUIZ_LEN ? 10 : 0); S.bank += won; S.quiz.rounds++; }
+    if (right === QUIZ_LEN) S.stats.quizPerfect = (S.stats.quizPerfect || 0) + 1;
+    save(); checkAch(); renderMenu(); if (right >= 4) fx.confetti(playerRoot.position.x, playerRoot.position.z);
+    modal(`<h2>${right === QUIZ_LEN ? 'Full marks! 🎉' : right >= 3 ? 'Well done!' : 'Good try!'}</h2>
+    <div class="stats"><div><b>${right}/${QUIZ_LEN}</b><small>Right answers</small></div><div><b>🍞 ${won}</b><small>Manna earned</small></div><div><b>${Math.max(0, QUIZ_ROUNDS - S.quiz.rounds)}</b><small>Paid rounds left today</small></div></div>
+    <blockquote>“Thy word have I hid in mine heart, that I might not sin against thee.”<cite>Psalm 119:11 (KJV)</cite></blockquote>`,
+    [{ label: '↻ Another round', fn: quizMenu }, back]);
+  };
+  ask();
 }
 /* ---------- character creator ---------- */
 let creatorOpen = false;
@@ -2079,7 +2255,7 @@ $('praiseBtn').onclick = e => { e.stopPropagation(); praise(); };
 document.querySelectorAll('[data-pad]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ({ L: () => swipe(-1), R: () => swipe(1), U: jump, D: slide })[b.dataset.pad](); }));
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
   initAudio(); sfx('click');
-  ({ creator: openCreator, fruits: fruitsMenu, scrolls: scrollsMenu, ach: achMenu, missions: missionsMenu, daily: dailyMenu, settings: settingsMenu, help: helpMenu, save: saveMenu })[b.dataset.m]();
+  ({ creator: openCreator, fruits: fruitsMenu, scrolls: scrollsMenu, ach: achMenu, missions: missionsMenu, daily: dailyMenu, settings: settingsMenu, help: helpMenu, save: saveMenu, quiz: quizMenu })[b.dataset.m]();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRun(); });
 $('modal').addEventListener('click', e => { if (e.target === $('modal') && state === 'menu') closeModal(); });
@@ -2099,7 +2275,7 @@ $('loading').classList.add('hide');
 requestAnimationFrame(frame);
 const gift = dailyGift();
 if (gift) setTimeout(() => { toast(`🎁 Daily gift: +${gift} manna (day ${S.daily.streak} streak)`, 'ach', 4000); renderMenu(); checkAch(); }, 900);
-if (XMAS) setTimeout(() => toast('⭐ Christmas: follow the star and look for Christmas stars as you run!', '', 4500), 2400);
+if (XMAS && S.xmasNote !== new Date().getFullYear()) setTimeout(() => { S.xmasNote = new Date().getFullYear(); save(); toast('⭐ New for Christmas: run in Bethlehem! Choose ⭐ Bethlehem on the menu.', 'ach', 5000); }, 2400);
 if (!S.stats.runs && !S.look && !S.preset) setTimeout(() => { modal(`<h2>Welcome!</h2><p class="small">First, choose who will run through the Red Sea. Pick a Bible hero or make your own runner: skin tone, hair, eyes, glasses, clothes and more.</p>`, [{ label: '👤 Choose my runner', fn: openCreator }, { label: '❓ How to play', ghost: true, keep: true, fn: helpMenu }]); }, 600);
 else if (!S.stats.runs) setTimeout(() => helpMenu(), 600);
 
