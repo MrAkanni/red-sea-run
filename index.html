@@ -51,6 +51,7 @@ body.bigtext .tile{font-size:14px}
 .pill{background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:5px 11px;font-weight:900;font-size:17px;text-shadow:0 1px 2px #0008;min-width:56px;white-space:nowrap}
 .pill small{display:block;font-size:10px;letter-spacing:.08em;opacity:.75;font-weight:800}
 .ibtn{pointer-events:auto;cursor:pointer;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:17px}
+#goal{display:block;width:max-content;margin-top:6px;color:var(--gold);border-color:rgba(255,200,97,.6)}
 #streak{display:inline-block;margin-top:6px;font-size:15px;color:#ffd58a;border-color:rgba(255,160,60,.6)}
 #armorRow{display:flex;gap:3px;margin-top:6px;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:3px 6px;width:max-content}
 #armorRow span{font-size:17px;opacity:.25;filter:grayscale(1)}
@@ -65,7 +66,7 @@ body.bigtext .tile{font-size:14px}
 #banner .r{margin-top:2px;font-size:11px;font-weight:900;color:#8a5a1c}
 #banner .h{font-family:Cinzel,serif;font-weight:900;font-size:15px;color:#7a3f10;margin-bottom:1px}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:7;pointer-events:none;width:92vw}
-body.inmenu #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 190px)}
+body.inmenu #toasts{bottom:auto;top:40%}
 .toast{color:#fff;font-weight:800;font-size:15px;background:rgba(9,22,48,.82);border:1px solid var(--line);padding:8px 16px;border-radius:20px;text-align:center;animation:tin .3s ease-out}
 .toast.ach{background:linear-gradient(#3a2a08,#1e1604);border-color:var(--gold);color:#ffe6a6}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -82,6 +83,7 @@ body.inmenu #toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 190px)}
       <div class="pill"><small>Manna</small><span id="hManna">0</span></div>
     </div>
     <div id="armorRow" aria-label="Armour of God collected"></div>
+    <div id="goal" class="pill hide"></div>
     <div id="streak" class="pill hide" aria-live="polite"></div>
   </div>
   <div class="row">
@@ -135,6 +137,15 @@ body.padon #toasts{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .modes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-bottom:6px}
 .modes .chip{min-height:36px;padding:6px 10px;font-size:13px;background:var(--glass);margin:1px}
 .modes .chip.on{background:var(--gold)}
+.runrow{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.runrow .btn{margin:4px 0;padding-left:8px;padding-right:8px}
+.btn.alt{background:linear-gradient(#bfe6ff,#5aa9e6);color:#08213f;box-shadow:0 5px 0 #2b6a9c,0 10px 24px #0007}
+.btn.alt:active{box-shadow:0 2px 0 #2b6a9c}
+.chap{width:100%;text-align:left;color:#fff;cursor:pointer}
+.chap:disabled{cursor:default}
+.chapE{font-size:64px;line-height:1.1;text-align:center}
+.chapS{font-size:38px;line-height:1.2;text-align:center;margin:4px 0}
+.tale{font-size:18px;line-height:1.5;margin:8px 2px 14px}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}
 .tile{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:7px 2px;font-size:11px;font-weight:800;cursor:pointer;min-height:58px;position:relative}
 .tile i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
@@ -151,7 +162,7 @@ body.padon #toasts{bottom:calc(env(safe-area-inset-bottom) + 96px)}
   <div class="bottom">
     <div id="worldSel" class="modes"></div>
     <div id="modes" class="modes"></div>
-    <button class="btn big" id="runBtn">▶ Run!</button>
+    <div class="runrow"><button class="btn big" id="runBtn">▶ Run!</button><button class="btn big alt" data-m="story">📖 Story</button></div>
     <div class="grid">
       <button class="tile" data-m="creator"><i>👤</i>My runner</button>
       <button class="tile" data-m="fruits"><i>🍇</i>Fruit</button>
@@ -161,6 +172,7 @@ body.padon #toasts{bottom:calc(env(safe-area-inset-bottom) + 96px)}
       <button class="tile" data-m="missions"><i>🎯</i>Missions</button>
       <button class="tile" data-m="daily"><i>📅</i>Daily<span class="dot hide" id="dailyDot"></span></button>
       <button class="tile" data-m="settings"><i>⚙️</i>Settings</button>
+      <button class="tile" data-m="leaders"><i>👑</i>Leaders</button>
       <button class="tile" data-m="help"><i>❓</i>How to play</button>
     </div>
   </div>

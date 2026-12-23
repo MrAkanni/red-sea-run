@@ -9,6 +9,11 @@ Works on phones, tablets, PCs and Macs. Tap **📲 Install** on the menu (or add
 
 Built on the same engine as [Kingdom Streetz](https://github.com/MrAkanni/kingdom-streetz).
 
+## Story: six chapters
+Short guided runs, each read aloud, with a goal, an ending scene and up to three stars. If you fall you can carry on from where you are.
+1. 🌊 **Through the Red Sea** (Exodus 14) 2. 🍞 **Bread from Heaven** (Exodus 16) 3. 🐂 **The Golden Calf** (Exodus 32)
+4. 🪨 **Crossing the Jordan** (Joshua 3 and 4) 5. 🎺 **The Walls of Jericho** (Joshua 6) 6. ⭐ **Follow the Star** (Luke 2, Matthew 2)
+
 ## The journey: four worlds
 Every 1,500 m you turn a corner into the next world, with its own hymn, sounds, sky and Scripture.
 - 🌊 **The Red Sea** (Exodus 14): living walls of water from night to sunrise. Leave the sea and the waters return over the chariots (Exodus 14:28).
@@ -32,9 +37,10 @@ Reach a world once and you can start your runs there.
 - **🐑 Companions:** a lamb (gathers manna from the next lane), a donkey (carries extra manna home) or a dove (fills your Spirit meter faster).
 - **Family players:** each child keeps their own runner and progress.
 - **🧸 Little ones** (very gentle, corners turn by themselves), **Easy, Normal or Hard,** a guided first run that teaches each move, and on-screen **button controls** for little ones.
-- **🔥 Faith streak** multiplier, **🎯 missions** that level up your score multiplier, a **daily challenge**, a **daily gift**, 12 hidden **scrolls**, **🍇 Fruit of the Spirit** upgrades, **32 trophies**, 🦅 **head starts** and 🍞 **Save me**.
+- **🔥 Faith streak** multiplier, **🎯 missions** that level up your score multiplier, a **daily challenge**, a **daily gift**, 12 hidden **scrolls**, **🍇 Fruit of the Spirit** upgrades, **34 trophies**, 🦅 **head starts** and 🍞 **Save me**.
 - **📖 Bible Quiz:** 40 questions on Exodus, Joshua, Christmas, the armour of God and more; right answers earn manna
-- **🔊 Read aloud:** hear the verses spoken, for young readers
+- **🔊 Read aloud:** recorded narration of every verse, story and quiz question (the device's own voice is the fallback)
+- **👑 Leaders:** a private leaderboard for a family or church group, joined with a code
 - **Settings:** sound, music style, graphics quality (auto-lowers on weaker phones), camera shake, swipe hints, vibration, controls, larger text and reduced motion.
 - **📤 Share your score**, and **💾 Save & transfer** progress between devices.
 
@@ -50,6 +56,13 @@ Reach a world once and you can start your runs there.
 Prefer buttons to swiping? Choose **Settings → Controls → Buttons**.
 
 Scripture quotations are from the King James Version (public domain). Hymns are public-domain melodies.
+
+## Leaderboard
+Scores are stored in Firestore (project `kingdom-streetz`, collection `rsrGroups`). Players appear under made-up names such as "Brave Lion"; typed names never leave the device. Anyone with a group's code can read and write that group's scores, so share it only with people you know. `firestore.rules` is the **complete** rule set for the project, covering Kingdom Streetz as well: paste it into **Firebase console → Firestore Database → Rules → Publish**.
+
+## Credits
+- Narration: Piper text-to-speech, voice "Cori" (en_GB), trained on public-domain LibriVox recordings.
+- Hymns: arranged for this game and rendered with the GeneralUser GS sound bank by S. Christian Collins.
 
 ## Tech
 HTML and JavaScript modules with [Three.js](https://threejs.org) (r170, vendored in `lib/`). There's no build step, so it runs on any static host, including GitHub Pages.

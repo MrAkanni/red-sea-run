@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Players can send a report, but nobody can read, change or delete reports from the game.
+    // Reports are reviewed in the Firebase console, which ignores these rules.
+    match /reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['room', 'from', 'target', 'name', 'reason', 'at'])
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 40
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.at is timestamp;
+      allow read, update, delete: if false;
+    }
+    // Automatic error reports from players' devices (no personal data), reviewed in the console.
+    match /errors/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['msg', 'at', 'where', 'mission', 'quality', 'device', 'screen', 'version', 'time'])
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 300
+        && request.resource.data.device is string && request.resource.data.device.size() <= 300
+        && request.resource.data.time is timestamp;
+      allow read, update, delete: if false;
+    }
+    // Red Sea Run leaderboard: private groups. Only someone who knows the 8-character group code can see or add scores.
+    // Names are made-up pairs like "Brave Lion", so no real name can be stored.
+    match /rsrGroups/{code}/scores/{pid} {
+      function validCode() { return code.matches('^[A-HJ-NP-Z2-9]{8}$'); }
+      function validScore() {
+        let d = request.resource.data;
+        return pid.matches('^[a-z0-9]{12}$')
+          && d.keys().hasOnly(['nick', 'best', 'dist', 'week', 'wbest']) && d.keys().hasAll(['nick', 'best', 'dist', 'week', 'wbest'])
+          && d.nick is string && d.nick.matches('^(Brave|Joyful|Kind|Faithful|Gentle|Happy|Bold|Swift|Bright|Cheerful|Patient|Merry) (Lion|Lamb|Eagle|Dove|Camel|Fish|Bear|Deer|Whale|Owl|Bee|Fox)$')
+          && d.best is int && d.best >= 0 && d.best < 100000000
+          && d.wbest is int && d.wbest >= 0 && d.wbest <= d.best
+          && d.dist is int && d.dist >= 0 && d.dist < 1000000
+          && d.week is string && d.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      }
+      allow read: if validCode();
+      allow create, update: if validCode() && validScore();
+      allow delete: if validCode();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -202,7 +202,8 @@ export function makeHuman(look = {}) {
   }
   if (jersey) for (const z of [-1, 1]) piece(P, roundedBox(0.2, 0.02, 0.008, 0.004, 1), '#ffffff', 'chest', 0, 1.42, z * (sh - 0.03));
   if (!dress && !robe && !suit && !hoodie) { piece(P, Cy(0.158, 0.165, 0.04, 20), '#3a2616', 'hips', 0, 1.02, 0, dz * 1.02, 1, 1.0); piece(P, roundedBox(0.02, 0.036, 0.05, 0.008, 1), '#d4af37', 'hips', 0.108, 1.02, 0); }
-  if (robe) { piece(P, Cy(0.2, 0.37, 1.0, 20), topC, 'hips', 0, 0.5, 0, 1, 1, 1, [], pat); piece(P, Cy(0.165, 0.168, 0.06, 18), '#c9a227', 'spine', 0, 1.06, 0, 0.72, 1, 1.0); piece(P, Cy(0.37, 0.375, 0.05, 20), shade(topC, 0.75), 'hips', 0, 0.02, 0); }
+  if (robe && L.girded) { piece(P, Cy(0.19, 0.35, 0.5, 24, 1, true), topC, 'hips', 0, 0.77, 0, 1, 1, 1, [], pat); piece(P, Cy(0.352, 0.36, 0.04, 24), shade(topC, 0.75), 'hips', 0, 0.53, 0); piece(P, Cy(0.165, 0.168, 0.06, 18), '#c9a227', 'spine', 0, 1.06, 0, 0.72, 1, 1.0); }
+  else if (robe) { piece(P, Cy(0.2, 0.37, 1.0, 20), topC, 'hips', 0, 0.5, 0, 1, 1, 1, [], pat); piece(P, Cy(0.165, 0.168, 0.06, 18), '#c9a227', 'spine', 0, 1.06, 0, 0.72, 1, 1.0); piece(P, Cy(0.37, 0.375, 0.05, 20), shade(topC, 0.75), 'hips', 0, 0.02, 0); }
   if (dress) { piece(P, Cy(0.168, 0.36, 0.56, 24, 1), topC, 'hips', 0, 0.68, 0, 1, 1, 1, [], pat); piece(P, Cy(0.15, 0.155, 0.04, 18), shade(topC, 0.75), 'spine', 0, 1.06, 0, 0.72, 1, 1.0); }
   if (L.cross) piece(P, roundedBox(0.008, 0.04, 0.026, 0.003, 1), '#d4af37', 'chest', 0.135, 1.37, 0);
   // ---- neck & head (head carries the painted face texture)
@@ -228,7 +229,7 @@ export function makeHuman(look = {}) {
     case 'cornrows': cap(0.33, 0.6); for (let i = -3; i <= 3; i++) piece(P, new THREE.TorusGeometry(0.122, 0.009, 4, 24, Math.PI * 0.9).rotateY(Math.PI / 2).rotateX(Math.PI / 2 - 0.0), hair, 'head', -0.01, 1.676, i * 0.026, 1, 1.1, 1); break;
     case 'wrap': { const w = L.wrapCol || top; piece(P, lumpy(0.145, 2, 0.05, 3), w, 'head', -0.015, 1.765, 0, 1.08, 0.82, 1.18, [], TILE.ankara); piece(P, S(0.08, 12, 8), w, 'head', -0.06, 1.88, 0, 1.3, 0.7, 1.8, [], TILE.ankara); piece(P, new THREE.ConeGeometry(0.11, 0.16, 12), shade(w, 0.85), 'head', -0.09, 1.91, 0, 1, 1, 1, [], TILE.ankara); break; }
     case 'cap': { const c = L.capCol || top; piece(P, capG(0.36), c, 'head', -0.01, 1.69, 0, 1.08, 1.12, 1.03); piece(P, backG(0.55), hair, 'head', -0.012, 1.676, 0, 1.06, 1.15, 1.0); piece(P, roundedBox(0.12, 0.015, 0.17, 0.006, 1), c, 'head', 0.1, 1.72, 0); piece(P, S(0.012, 6, 4), shade(c, 0.7), 'head', -0.01, 1.83, 0); break; }
-    case 'headcloth': { const c = L.clothCol || '#e9e1cf'; piece(P, S(0.134, 16, 12, 0, Math.PI * 0.6), c, 'head', -0.01, 1.685, 0, 1.05, 1.15, 1.05, [], TILE.plain); piece(P, C(0.11, 0.18, 4, 12), c, 'head', -0.06, 1.52, 0, 0.5, 1, 1.25, [], TILE.plain); piece(P, Cy(0.13, 0.13, 0.025, 16), '#6b4a2a', 'head', -0.01, 1.75, 0, 1.05, 1, 1.0); break; }
+    case 'headcloth': { const c = L.clothCol || '#e9e1cf'; piece(P, S(0.13, 22, 14, 0, Math.PI * 0.6).rotateZ(0.72), c, 'head', -0.016, 1.69, 0, 1.04, 1.16, 1.03, [], TILE.plain); piece(P, C(0.11, 0.18, 4, 12), c, 'head', -0.06, 1.52, 0, 0.5, 1, 1.25, [], TILE.plain); piece(P, new THREE.TorusGeometry(0.115, 0.009, 6, 26).rotateX(Math.PI / 2).rotateZ(0.12), '#6b4a2a', 'head', -0.018, 1.775, 0, 1.04, 1, 1.03); break; }
   }
   if (L.beard) { piece(P, lumpy(0.07, 1, 0.05, 4), L.beardCol || hair, 'head', 0.068, 1.565, 0, 0.5, 0.5, 1.02); }
   // ---- arms (smooth shoulder / elbow / wrist)
@@ -248,7 +249,7 @@ export function makeHuman(look = {}) {
   }
   // ---- legs (smooth hip / knee / ankle)
   for (const [s, z] of [['L', -1], ['R', 1]]) {
-    const th = 'thigh' + s, sn = 'shin' + s, ft = 'foot' + s, lz = z * hipW, legC = dress ? skin : botC, legT = dress ? undefined : botT;
+    const th = 'thigh' + s, sn = 'shin' + s, ft = 'foot' + s, lz = z * hipW, bare = dress || (robe && L.girded), legC = bare ? skin : botC, legT = bare ? undefined : botT;
     piece(P, Cy(0.088, 0.066, 0.44, 14), legC, th, 0, 0.72, lz, 1, 1, 1, [['hips', 0.93, 0.06, 1], [sn, 0.5, 0.06, -1]], legT);
     piece(P, S(0.066, 12, 8), legC, sn, 0, 0.5, lz, 1, 1, 1, [[th, 0.5, 0.06, 1]], legT);
     piece(P, Cy(0.064, 0.048, 0.4, 12), legC, sn, 0, 0.3, lz, 1, 1, 1, [[th, 0.5, 0.06, 1], [ft, 0.1, 0.05, -1]], legT);
@@ -282,7 +283,7 @@ export function makeHuman(look = {}) {
   mesh.castShadow = true; mesh.receiveShadow = false;
   const g = new THREE.Group(), body = new THREE.Group(); body.add(mesh); g.add(body);
   if (L.kid) g.scale.setScalar(0.66);
-  g.userData = { mesh, bones, body, look: L, ph: Math.random() * 6, t: Math.random() * 10, w: 0, hipY: 0.95, seed: Math.random() * 6, wave: false, talk: false, sit: false, faceOpen, faceShut, faceMat: material, blinkT: 1 + Math.random() * 4 };
+  g.userData = { skirt: robe ? (L.girded ? 0.6 : 0.3) : dress ? 0.55 : 0, mesh, bones, body, look: L, ph: Math.random() * 6, t: Math.random() * 10, w: 0, hipY: 0.95, seed: Math.random() * 6, wave: false, talk: false, sit: false, faceOpen, faceShut, faceMat: material, blinkT: 1 + Math.random() * 4 };
   return g;
 }
 
@@ -350,6 +351,7 @@ export function animateHuman(g, speed, dt) {
   if (u.pray) { B.upperArmL.rotation.set(-0.35, 0, 0.55); B.upperArmR.rotation.set(0.35, 0, 0.55); B.foreArmL.rotation.set(-0.6, 0, 1.6); B.foreArmR.rotation.set(0.6, 0, 1.6); B.neck.rotation.z = -0.35; }
   if (u.dance) { const k = Math.sin(t * 7); B.hips.position.y = u.hipY + Math.abs(k) * 0.05; B.hips.rotation.y = k * 0.3; B.spine.rotation.z = k * 0.1; B.upperArmL.rotation.set(1.3 + k * 1.0, 0, 0.5); B.upperArmR.rotation.set(-1.3 + k * 1.0, 0, 0.5); B.foreArmL.rotation.z = 1.2 + k * 0.4; B.foreArmR.rotation.z = 1.2 - k * 0.4; B.thighL.rotation.z = Math.max(0, k) * 0.4; B.shinL.rotation.z = -Math.max(0, k) * 0.7; B.thighR.rotation.z = Math.max(0, -k) * 0.4; B.shinR.rotation.z = -Math.max(0, -k) * 0.7; B.head.rotation.z = k * 0.1; }
   if (u.clap) { const k = Math.abs(Math.sin(t * 9)); B.upperArmL.rotation.set(0.3 + k * 0.2, 0, 0.9); B.upperArmR.rotation.set(-0.3 - k * 0.2, 0, 0.9); B.foreArmL.rotation.set(-0.5, 0, 1.1); B.foreArmR.rotation.set(0.5, 0, 1.1); }
+  if (u.skirt) for (const q of ['L', 'R']) { const a = B['thigh' + q].rotation, b = B['shin' + q].rotation; a.z = Math.max(-u.skirt, Math.min(u.skirt, a.z)); if (u.skirt < 0.5) b.z = Math.max(-0.45, b.z); } // legs stay inside robes and dresses
   if (u.carry) { B.upperArmL.rotation.set(0.9, 0, -0.35); B.upperArmR.rotation.set(-0.9, 0, -0.35); B.foreArmL.rotation.z = 1.9; B.foreArmR.rotation.z = 1.9; }
 }
 export function lieDown(g, on) {
