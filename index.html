@@ -111,10 +111,11 @@ body.padon #toasts{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 <div id="banner"><div class="h" id="bannerH"></div><div class="t" id="bannerT"></div><div class="r" id="bannerR"></div></div>
 <div id="toasts"></div>
 <div id="vignette"></div>
-<style>#storm{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(214,150,80,.25) 0%,rgba(190,120,60,.55) 55%,rgba(150,90,40,.8) 100%);mix-blend-mode:multiply}
+<style>#sunny{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at 50% 20%,rgba(255,215,120,.28) 0%,rgba(255,190,80,.1) 55%,rgba(255,170,50,.34) 100%)}
+#storm{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(214,150,80,.25) 0%,rgba(190,120,60,.55) 55%,rgba(150,90,40,.8) 100%);mix-blend-mode:multiply}
 #storm::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(255,220,160,.0) 0 18px,rgba(255,220,170,.18) 18px 20px);animation:gust .5s linear infinite}
 @keyframes gust{from{background-position:0 0}to{background-position:80px 0}}</style>
-<div id="storm"></div>
+<div id="storm"></div><div id="sunny"></div>
 <style>#speed{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,0) 0deg 4deg,rgba(255,255,255,.22) 4.3deg 4.6deg);-webkit-mask:radial-gradient(ellipse at 50% 42%,transparent 34%,#000 75%);mask:radial-gradient(ellipse at 50% 42%,transparent 34%,#000 75%);transition:opacity .3s}</style>
 <div id="speed"></div>
 <div id="hint" class="hide"><div class="a" id="hintA"></div><div class="w" id="hintW"></div></div>

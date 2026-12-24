@@ -30,6 +30,8 @@ Reach a world once and you can start your runs there.
 - **Temptations to avoid:** a golden calf (IDOLS), the FORBIDDEN FRUIT and a bag of silver (LOVE OF MONEY) cost manna and make you stumble (James 4:7).
 - **The armour of God (Ephesians 6):** 🥋 Belt of Truth, 🦺 Breastplate of Righteousness, 👡 Gospel Shoes, 🛡️ Shield of Faith, ⛑️ Helmet of Salvation and ⚔️ Sword of the Spirit, each with its own power. Put on all six in one run for **the whole armour of God**.
 - ✝️ **Grace** doubles manna, 🕊️ the **Holy Spirit** fills your Spirit meter, 🪄 the **Shepherd's Staff** draws manna in.
+- 🌊 **Moses' Rod** (Exodus 14:16) divides the path: every sin ahead slides to the sides between two banks of water.
+- 🎯 **David's Sling** knocks down the sins in your lane, ☀️ **Joshua's Long Day** slows everything, 🔥 the **Chariot of Fire** bursts through, 🏺 the **Never-Empty Jar** pours out manna, and 🪔 the **Lamp to My Feet** lights the safest path.
 - 🙌 **Praise** with a full Spirit meter to soar on eagles' wings and receive one of the **nine gifts of the Spirit** (1 Corinthians 12).
 
 ## Play your way
@@ -37,7 +39,7 @@ Reach a world once and you can start your runs there.
 - **🐑 Companions:** a lamb (gathers manna from the next lane), a donkey (carries extra manna home) or a dove (fills your Spirit meter faster).
 - **Family players:** each child keeps their own runner and progress.
 - **🧸 Little ones** (very gentle, corners turn by themselves), **Easy, Normal or Hard,** a guided first run that teaches each move, and on-screen **button controls** for little ones.
-- **🔥 Faith streak** multiplier, **🎯 missions** that level up your score multiplier, a **daily challenge**, a **daily gift**, 12 hidden **scrolls**, **🍇 Fruit of the Spirit** upgrades, **34 trophies**, 🦅 **head starts** and 🍞 **Save me**.
+- **🔥 Faith streak** multiplier, **🎯 missions** that level up your score multiplier, a **daily challenge**, a **daily gift**, 12 hidden **scrolls**, **🍇 Fruit of the Spirit** upgrades, **35 trophies**, 🦅 **head starts** and 🍞 **Save me**.
 - **📖 Bible Quiz:** 40 questions on Exodus, Joshua, Christmas, the armour of God and more; right answers earn manna
 - **🔊 Read aloud:** recorded narration of every verse, story and quiz question (the device's own voice is the fallback)
 - **👑 Leaders:** a private leaderboard for a family or church group, joined with a code

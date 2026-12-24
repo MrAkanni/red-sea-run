@@ -113,7 +113,16 @@ const PW = {
   grace: { e: '✝️', n: 'Grace', dur: 10, d: 'Every manna counts double', v: ['And of his fulness have all we received, and grace for grace.', 'John 1:16'] },
   dove: { e: '🕊️', n: 'Holy Spirit', dur: 0, d: 'Fills your Spirit meter', v: ['And the Holy Ghost descended in a bodily shape like a dove upon him.', 'Luke 3:22'] },
   staff: { e: '🪄', n: "Shepherd's Staff", dur: 9, d: 'Draws manna to you', v: ['Thy rod and thy staff they comfort me.', 'Psalm 23:4'] },
+  rod: { e: '🌊', n: "Moses' Rod", dur: 7, d: 'The path is parted!', v: ['Lift thou up thy rod, and stretch out thine hand over the sea, and divide it.', 'Exodus 14:16'] },
+  sling: { e: '🎯', n: "David's Sling", dur: 9, d: 'Stones knock down sin', v: ['So David prevailed over the Philistine with a sling and with a stone.', '1 Samuel 17:50'] },
+  sun: { e: '☀️', n: "Joshua's Long Day", dur: 7, d: 'Everything slows down', v: ['And the sun stood still, and the moon stayed.', 'Joshua 10:13'] },
+  fire: { e: '🔥', n: 'Chariot of Fire', dur: 5, d: 'Burst through every sin!', v: ['Behold, there appeared a chariot of fire, and horses of fire.', '2 Kings 2:11'] },
+  jar: { e: '🏺', n: 'Never-Empty Jar', dur: 9, d: 'Manna keeps pouring out', v: ['And the barrel of meal wasted not, neither did the cruse of oil fail.', '1 Kings 17:16'] },
+  lamp: { e: '🪔', n: 'Lamp to My Feet', dur: 12, d: 'Follow the safest path', v: ['Thy word is a lamp unto my feet, and a light unto my path.', 'Psalm 119:105'] },
 };
+const EXTRA = ['rod', 'sling', 'sun', 'fire', 'jar', 'lamp'];
+const X = { rod: 0, sling: 0, sun: 0, fire: 0, jar: 0, lamp: 0 }; // seconds left of each
+const clearX = () => { for (const k of EXTRA) X[k] = 0; };
 const GIFTS = [
   { t: 'Wisdom', d: 'Knowing the right thing to do, and doing it God’s way.' },
   { t: 'Knowledge', d: 'Understanding the truth that God shows us.' },
@@ -206,6 +215,7 @@ const ACH = [
   { id: 'pet', e: '🐑', n: 'A Faithful Friend', d: 'Adopt a companion', c: () => S.pets.length >= 1 },
   { id: 'wild', e: '🏜️', n: 'Into the Wilderness', d: 'Reach the Wilderness', c: () => S.worlds.includes('wild') },
   { id: 'jordan', e: '🏞️', n: 'Cross the Jordan', d: 'Reach the Jordan River', c: () => S.worlds.includes('jordan') },
+  { id: 'rod', e: '🌊', n: 'Stretch Out Thine Hand', d: "Part the path with Moses' Rod", c: () => (S.stats.rod || 0) >= 1 },
   { id: 'story1', e: '📖', n: 'Once Upon a Time', d: 'Finish a story chapter', c: () => Object.keys(S.story).length >= 1 },
   { id: 'storyAll', e: '🌟', n: 'The Whole Story', d: 'Finish all six story chapters', c: () => CHAPTERS.every(c => S.story[c.id]) },
   { id: 'magi', e: '🎁', n: 'Gifts for the King', d: 'Bring gold, frankincense and myrrh in one run', c: () => (S.stats.magi || 0) >= 1 },
@@ -974,6 +984,15 @@ function makeTempt(type) { // shiny on the outside: touch it and it costs you
 }
 const mannaGlowMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xffe39a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 function makeManna() { const g = new THREE.Group(); g.add(new THREE.Mesh(GEO.manna, MAT.manna)); const s = new THREE.Sprite(mannaGlowMat); s.scale.setScalar(0.85); g.add(s); return g; }
+// shared shapes for the newer power-ups
+const PG = {
+  rod: new THREE.CylinderGeometry(0.035, 0.055, 1.6, 8), knob: new THREE.SphereGeometry(0.075, 10, 8), wave: new THREE.TorusGeometry(0.34, 0.09, 8, 16, Math.PI * 0.75),
+  loop: new THREE.TorusGeometry(0.34, 0.028, 6, 28), stone: new THREE.DodecahedronGeometry(0.15, 1), sun: new THREE.SphereGeometry(0.32, 20, 14), ray: new THREE.ConeGeometry(0.07, 0.22, 6),
+  wheel: new THREE.TorusGeometry(0.46, 0.055, 8, 28), spoke: new THREE.CylinderGeometry(0.025, 0.025, 0.9, 6), spout: new THREE.ConeGeometry(0.13, 0.4, 10), flame: new THREE.ConeGeometry(0.07, 0.24, 8),
+  jar: new THREE.LatheGeometry([[0, 0], [0.16, 0], [0.3, 0.22], [0.32, 0.42], [0.2, 0.62], [0.15, 0.68], [0.2, 0.76]].map(v => new THREE.Vector2(v[0], v[1])), 20),
+};
+MAT.clay = std(0xb5653a, 0.75, 0, { side: THREE.DoubleSide });
+MAT.partWave = std(0x3fb4f2, 0.2, 0, { emissive: 0x1a78c8, emissiveIntensity: 0.9, transparent: true, opacity: 0.85 });
 function makePower(type) {
   const g = new THREE.Group(), at = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
   if (type === 'shield') {
@@ -1019,6 +1038,27 @@ function makePower(type) {
     const s = new THREE.Mesh(GEO.staff, MAT.staff); s.position.y = 0.9; s.rotation.z = 0.2; g.add(s);
     const c = new THREE.Mesh(GEO.crook, MAT.staff); c.position.set(-0.27, 1.55, 0); c.rotation.z = -0.4; g.add(c);
     const gl = glowSprite(0xffd25a, 2.4); gl.position.y = 1; g.add(gl);
+  } else if (type === 'rod') {
+    const r = at(new THREE.Mesh(PG.rod, MAT.staff), 0, 1.0, 0); r.rotation.z = -0.18; at(new THREE.Mesh(PG.knob, MAT.armourGold), 0.14, 1.78, 0);
+    for (const sd of [-1, 1]) { const w = at(new THREE.Mesh(PG.wave, MAT.partWave), sd * 0.5, 0.75, 0); w.rotation.y = sd > 0 ? 0 : Math.PI; }
+    at(glowSprite(0x59c8ff, 2.3, 0.9), 0, 1.15, 0);
+  } else if (type === 'sling') {
+    const l = at(new THREE.Mesh(PG.loop, MAT.leather), 0, 1.15, 0); l.scale.set(0.75, 1.25, 1);
+    at(new THREE.Mesh(PG.stone, MAT.memorial), 0, 0.72, 0); at(glowSprite(0xffd9a0, 2.6), 0, 1, 0);
+  } else if (type === 'sun') {
+    at(new THREE.Mesh(PG.sun, MAT.star), 0, 1.1, 0);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = at(new THREE.Mesh(PG.ray, MAT.star), Math.cos(a) * 0.48, 1.1 + Math.sin(a) * 0.48, 0); r.rotation.z = a - Math.PI / 2; }
+    at(glowSprite(0xffc040, 2.3, 0.8), 0, 1.15, 0);
+  } else if (type === 'fire') {
+    at(new THREE.Mesh(PG.wheel, MAT.graceGold), 0, 0.95, 0); for (let i = 0; i < 3; i++) at(new THREE.Mesh(PG.spoke, MAT.graceGold), 0, 0.95, 0).rotation.z = i * Math.PI / 3;
+    for (let i = 0; i < 5; i++) at(glowSprite(i % 2 ? 0xff7a1a : 0xffc040, 1.3, 0.8), -0.5 + i * 0.25, 1.35 + (i % 2) * 0.25, 0);
+    at(glowSprite(0xff6a10, 2.2, 0.8), 0, 1.1, 0);
+  } else if (type === 'jar') {
+    at(new THREE.Mesh(PG.jar, MAT.clay), 0, 0.55, 0); for (let i = 0; i < 5; i++) at(new THREE.Mesh(GEO.manna, MAT.manna), Math.cos(i * 1.26) * 0.13, 1.3 + (i % 2) * 0.09, Math.sin(i * 1.26) * 0.13);
+    at(glowSprite(0xffe39a, 2.1), 0, 1.05, 0);
+  } else if (type === 'lamp') {
+    const b = at(new THREE.Mesh(PG.sun, MAT.clay), 0, 0.85, 0); b.scale.set(1.35, 0.6, 1); const sp = at(new THREE.Mesh(PG.spout, MAT.clay), 0.4, 0.92, 0); sp.rotation.z = -1.1;
+    at(new THREE.Mesh(PG.flame, MAT.star), 0.55, 1.18, 0); at(glowSprite(0xffb040, 1.7, 1), 0.55, 1.2, 0); at(glowSprite(0xffd890, 2.1, 0.7), 0, 1.05, 0);
   } else if (type === 'scroll') {
     const sc = new THREE.Mesh(GEO.scroll, MAT.parch); sc.position.y = 1.1; g.add(sc);
     const rod = new THREE.Mesh(GEO.rod, MAT.wood); rod.position.y = 1.1; g.add(rod);
@@ -1037,9 +1077,12 @@ function addItem(p, obj, kind, type, lane, s, extra = {}) {
 }
 let nextGiftAt = 60;
 let genSpeed = 14, nextPowerAt = 300, scrollAt = 99999, starAt = 99999;
+let rodFirst = false, lastPower = '';
 function pickPower() {
   const need = ARMOR.filter(a => !(R && R.armor.includes(a)));
-  return pick([...need, ...need, 'grace', 'dove', 'staff', 'shield', 'sword']);
+  if (rodFirst) { rodFirst = false; return 'rod'; }
+  let t; do t = pick([...need, ...need, 'grace', 'dove', 'staff', 'shield', 'sword', ...EXTRA, ...EXTRA, 'rod']); while (t === lastPower);
+  return lastPower = t;
 }
 function tutorialRows(p) { // a gentle, scripted first stretch
   for (let i = 0; i < 3; i++) addItem(p, makeObstacle('rock'), 'obs', 'rock', i, 55);
@@ -1109,7 +1152,7 @@ function spawnRow(p, s, gap, sp, room = 99) {
     addItem(p, makeTempt(t), 'tempt', t, pick(lanes), s + gap * 0.45);
   }
   if (ps > 12) {
-    if (at >= nextPowerAt) { nextPowerAt = at + rand(300, 480); const t = pickPower(); addItem(p, makePower(t), 'power', t, ri(3), ps); }
+    if (at >= nextPowerAt) { nextPowerAt = at + rand(170, 290); const t = pickPower(); addItem(p, makePower(t), 'power', t, ri(3), ps); }
     else if (at >= scrollAt) { scrollAt = 99999; addItem(p, makePower('scroll'), 'scroll', 'scroll', ri(3), ps); }
     else if (at >= starAt) { starAt = 99999; addItem(p, makePower('star'), 'star', 'star', ri(3), ps); }
   }
@@ -1127,10 +1170,11 @@ function buildHero() {
   const bl = new THREE.Mesh(GEO.blade, MAT.blade); bl.rotation.z = Math.PI / 2; bl.position.set(0.6, 0, 0); heroSword.add(bl);
   const gd = new THREE.Mesh(GEO.guard, MAT.armourGold); gd.rotation.z = Math.PI / 2; gd.position.set(0.08, 0, 0); heroSword.add(gd);
   const gw = glowSprite(0x9fd0ff, 1.6, 0.7); gw.position.set(0.6, 0, 0); heroSword.add(gw);
+  heroRod = new THREE.Group(); heroRod.visible = false; { const r = new THREE.Mesh(PG.rod, MAT.staff); r.position.y = -0.35; const k = new THREE.Mesh(PG.knob, MAT.armourGold); k.position.y = -1.17; const gl = glowSprite(0x7fd4ff, 1.8, 0.9); gl.position.y = -1.17; heroRod.add(r, k, gl); } hero.userData.bones.handR.add(heroRod);
   heroSword.position.set(0.02, 0.84, 0.2); hero.userData.bones.handR.add(heroSword);
   heroSword.position.sub(new THREE.Vector3(0, 0.9, 0.205)).add(new THREE.Vector3(0.02, -0.05, 0));
 }
-let heroSword = null;
+let heroSword = null, heroRod = null;
 let pet = null, petX = 1.4;
 function makePet(id) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body); g.userData.body = body; g.userData.legs = [];
@@ -1341,7 +1385,7 @@ function newRun() {
   BASE_SPEED = D().base; MAX_SPEED = D().max;
   tut = !story && !S.tutDone && (S.stats.runs === 0 || S.tutAgain) ? { step: 0 } : null; timeScale = tsTarget = 1;
   startWorld = Math.max(0, WORLDS.indexOf(S.worlds.includes(S.world) ? S.world : 'sea'));
-  genSpeed = BASE_SPEED; nextPowerAt = story ? rand(130, 200) : rand(260, 400); nextGiftAt = 60; nextTokAt = 0; tokN = 0; wonT = 0; wonShown = false;
+  genSpeed = BASE_SPEED; nextPowerAt = rand(120, 190); rodFirst = !story || ['sea', 'jordan'].includes(story.world); lastPower = ''; clearX(); nextGiftAt = 60; nextTokAt = 0; tokN = 0; wonT = 0; wonShown = false;
   plain.visible = false;
   scrollAt = S.scrolls.length < SCROLLS.length ? rand(500, 1600) : 99999;
   starAt = XMAS ? rand(300, 1200) : 99999;
@@ -1454,6 +1498,7 @@ let cutToastT = 0;
 function onHit(it) {
   it.hit = true;
   const w = worldPos(pieces[cur], it.s, it.x, new THREE.Vector3());
+  if (X.fire > 0) { smashItem(it, '#ff9a30'); sfx('smash'); shake = 0.18; vib(20); checkMissions(); checkAch(); return; }
   if (swordT > 0 || fullT > 0) { // the Sword of the Spirit cuts sin down
     it.obj.visible = false; it.dead = true; R.cut++; overcome(); S.stats.cut++; sfx('slash'); shake = 0.15; vib(20);
     fx.sparkle(w.x, 1.2, w.z, '#bfe0ff', 22);
@@ -1587,12 +1632,13 @@ function update(dt) {
     aura.material.color.set(fullT > 0 ? 0xffc840 : shieldT > 0 ? 0x6ab0ff : 0xdfe8ff); auraGlow.material.color.copy(aura.material.color);
     const tl = Math.max(shieldT, fullT, breastT); aura.scale.setScalar(1 + Math.sin(T * 8) * 0.04); aura.material.opacity = tl < 2 ? 0.1 + 0.1 * Math.sin(T * 20) : 0.2;
   }
-  if (heroSword) heroSword.visible = swordT > 0 || fullT > 0;
+  if (heroSword) heroSword.visible = (swordT > 0 || fullT > 0) && X.rod <= 0;
+  drawX(dt);
   magRing.visible = magnetT > 0 || eagleT > 0;
   if (magRing.visible) { magRing.rotation.x = Math.PI / 2 + Math.sin(T * 3) * 0.3; magRing.rotation.z += dt * 3; }
   wings.visible = eagleT > 0;
   if (wings.visible) { const f = Math.sin(T * 9) * 0.5; wingL.rotation.z = -0.2 - f; wingR.rotation.z = 0.2 + f; }
-  fireLight.intensity = shieldT > 0 ? 6 : 0; fireLight.position.set(tmpV.x, py + 1.5, tmpV.z);
+  fireLight.intensity = X.fire > 0 ? 8 : X.lamp > 0 ? 9 : shieldT > 0 ? 6 : 0; fireLight.position.set(tmpV.x, py + 1.5, tmpV.z);
 
   // chaser
   chaseD = lerp(chaseD, chaseTarget, Math.min(1, dt * (state === 'dying' ? 2.6 : 1.4)));
@@ -1615,6 +1661,7 @@ function update(dt) {
     if (pc.moses) animateHuman(pc.moses, 0, dt);
     for (const it of pc.items) {
       if (it.dead) continue;
+      if (it.part) { it.x = lerp(it.x, it.part * 3.75, Math.min(1, dt * 7)); it.obj.position.x = it.x; it.obj.scale.setScalar(lerp(it.obj.scale.x, 0.72, Math.min(1, dt * 7))); if (it.obj.userData.label) it.obj.userData.label.visible = false; continue; }
       if (it.kind === 'manna') { it.obj.rotation.y += dt * 3; if (it.fall) { it.obj.position.y = Math.max(it.baseY, it.obj.position.y - dt * 7); } }
       else if (it.type === 'snake') {
         const ph = T * 1.5 + it.ph; it.x = Math.sin(ph) * 2.1; it.obj.position.x = it.x;
@@ -1629,15 +1676,15 @@ function update(dt) {
   { const a = moteGeo.attributes.position.array, adv = (state === 'play' ? eff : state === 'menu' ? 0.6 : 0) * dt;
     const gust = dt * 10 * stormK;
     for (let i = 0; i < MOTES; i++) { a[i * 3] += gust * (0.6 + (i % 5) * 0.15); if (a[i * 3] > 3.4) a[i * 3] -= 6.8; a[i * 3 + 1] += dt * 0.25; a[i * 3 + 2] += adv; if (a[i * 3 + 1] > 11) a[i * 3 + 1] = 0.3; if (a[i * 3 + 2] > -1.5) a[i * 3 + 2] -= 40.5; }
-    motes.material.size = 0.07 + stormK * 0.09; if (stormK > 0.02) motes.material.color.set(0xe8b070); else if (stormK > 0) setMotes(curTheme);
+    motes.material.size = 0.07 + stormK * 0.05; if (stormK > 0.02) motes.material.color.set(0xe8b070); else if (stormK > 0) setMotes(curTheme);
     moteGeo.attributes.position.needsUpdate = true; motes.position.set(tmpV.x, 0, tmpV.z); motes.rotation.y = state === 'menu' ? 0 : camH; }
   fx.update(dt);
 
   // sky over time: night → morning watch → sunrise
   const th = state === 'menu' ? pieces[0].theme : curTheme;
-  stormK = lerp(stormK, stormT > 0 && th === 'wild' && state !== 'menu' ? 1 : 0, Math.min(1, dt * 1.2));
-  scene.fog.near = lerp(40, 4, stormK); scene.fog.far = lerp(150, 34, stormK);
-  $('storm').style.opacity = stormK.toFixed(3);
+  stormK = lerp(stormK, stormT > 0 && X.lamp <= 0 && th === 'wild' && state !== 'menu' ? 1 : 0, Math.min(1, dt * 1.2));
+  scene.fog.near = lerp(40, 22, stormK); scene.fog.far = lerp(150, 100, stormK);
+  $('storm').style.opacity = (stormK * 0.38).toFixed(3);
   const want = th !== 'sea' || state === 'won' ? 1 : state === 'menu' ? 0 : clamp((R.dist - worldEnter) / WORLD_LEN, 0, 1);
   tod = lerp(tod, want, Math.min(1, dt * (state === 'won' ? 1.2 : 0.5)));
   skyDrawT -= dt;
@@ -1646,7 +1693,7 @@ function update(dt) {
     for (const k of ['top', 'mid', 'hor', 'fog', 'sun']) curPal[k] = curPal[k].map((v, i) => Math.round(v + (tgt[k][i] - v) * 0.3));
     curPal.light += (tgt.light - curPal.light) * 0.3; drawSky(curPal);
     if (th === 'bethlehem') { SKY.uNight.value = 1; moon.material.opacity = 0.35; }
-    if (stormK > 0.01) { scene.fog.color.lerp(new THREE.Color(0.78, 0.52, 0.28), stormK * 0.8); WATER.uFogColor.value.copy(scene.fog.color); }
+    if (stormK > 0.01) { scene.fog.color.lerp(new THREE.Color(0.78, 0.52, 0.28), stormK * 0.55); WATER.uFogColor.value.copy(scene.fog.color); }
   }
   cloudMat.opacity = lerp(cloudMat.opacity, th === 'wild' ? 0.55 : 0, Math.min(1, dt * 0.8));
   cloudPillar.visible = cloudMat.opacity > 0.01;
@@ -1707,18 +1754,19 @@ function updatePlay(dt) {
   speed = Math.min(MAX_SPEED, BASE_SPEED + gameT * D().ramp * (has('gentle') ? 0.73 : 1));
   if (slowT > 0) slowT -= dt;
   if (headT > 0) headT -= dt;
-  let eff = speed * (slowT > 0 ? 0.6 : 1) * (headT > 0 ? 2.2 : eagleT > 0 ? 1.25 : 1) * (introT > 0 ? 1 - introT * 0.6 : 1);
+  let eff = speed * (slowT > 0 ? 0.6 : 1) * (headT > 0 ? 2.2 : eagleT > 0 ? 1.25 : 1) * (X.fire > 0.9 ? 1.7 : 1) * (X.sun > 0 ? 0.62 : 1) * (introT > 0 ? 1 - introT * 0.6 : 1);
   s += eff * dt; R.dist += eff * dt;
   if (stumbleT > 0) { stumbleT -= dt; if (stumbleT <= 0) chaseTarget = 20; }
   if (shieldT > 0) shieldT = Math.max(0, shieldT - dt);
   if (magnetT > 0) magnetT = Math.max(0, magnetT - dt);
   swordT = Math.max(0, swordT - dt); beltT = Math.max(0, beltT - dt); breastT = Math.max(0, breastT - dt); shoesT = Math.max(0, shoesT - dt); graceT = Math.max(0, graceT - dt); fullT = Math.max(0, fullT - dt);
   if (eagleT > 0) { eagleT = Math.max(0, eagleT - dt); if (eagleT === 0) vy = 0; }
+  updateX(dt);
   if (hintCool > 0) hintCool -= dt;
   R.clean = Math.max(R.clean, R.dist - lastStumbleAt);
   if (tut) tutorialStep();
   if (R.dist >= nextStorm) {
-    nextStorm = R.dist + rand(700, 1100); stormT = 9;
+    nextStorm = R.dist + rand(700, 1100); stormT = 7;
     showBanner(['For thou hast been a strength to the poor, a strength to the needy in his distress, a refuge from the storm.', 'Isaiah 25:4'], 3.5, '🌪️ Sandstorm! Keep going!');
     if (waterGain) { ambLP.frequency.setTargetAtTime(1500, actx.currentTime, 0.6); waterGain.gain.setTargetAtTime(0.1, actx.currentTime, 0.6); }
   }
@@ -1745,7 +1793,7 @@ function updatePlay(dt) {
 
   // corners
   const p = pieces[cur];
-  if ((turnQueued || eagleT > 0 || D().auto) && s >= p.L + HW) { if (!turnQueued) { turnQueued = p.turn; sfx('turn'); } doTurn(); } // Little ones: corners turn by themselves
+  if ((turnQueued || eagleT > 0 || X.fire > 0 || D().auto) && s >= p.L + HW) { if (!turnQueued) { turnQueued = p.turn; sfx('turn'); } doTurn(); } // Little ones: corners turn by themselves
   else if (s > p.L + TW - 1.0) { crashed = true; s = p.L + TW - 1.0; die(); return eff; }
   if (S.set.hints && hintCool <= 0) {
     const pc = pieces[cur];
@@ -1756,6 +1804,7 @@ function updatePlay(dt) {
   const pCenter = py + (sliding ? 0.4 : 0.9), reach = (has('kindness') ? 26 : 14);
   for (const it of pieces[cur].items) {
     if (it.dead) continue;
+    if (it.part) { if (!it.cleared && it.s < s) { it.cleared = true; if (it.kind === 'obs' && Math.abs(it.s - partRow) > 1.5) { partRow = it.s; overcome(); } } continue; }
     if (it.type === 'wheel' && !it.hit) { const d0 = it.s - s; if (d0 < 60 && d0 > -6) { it.s -= 7 * dt; it.obj.position.z = -it.s; it.obj.userData.spin.rotation.x -= dt * 12; } }
     const ds = it.s - s;
     if (ds < -4 || ds > 30) continue;
@@ -1773,7 +1822,7 @@ function updatePlay(dt) {
       }
     } else if (it.kind === 'tempt') {
       if (S.set.hints && hintCool <= 0 && ds > 10 && ds < 22 && (S.hints.tempt || 0) < 3 && Math.abs(it.x - LANES[lane]) < 0.5 && beltT <= 0) hint('🚫', "Don't touch temptation!", 'tempt');
-      if (Math.abs(it.x - px) < 0.8 && Math.abs(ds) < 0.8 && py < 1.3 && eagleT <= 0) touchTempt(it);
+      if (Math.abs(it.x - px) < 0.8 && Math.abs(ds) < 0.8 && py < 1.3 && eagleT <= 0 && X.fire <= 0) touchTempt(it);
       if (state !== 'play') return eff;
     } else if (it.kind === 'obs') {
       if (shoesT > 0 && !it.hit && Math.abs(px - it.x) < 0.85 && ds > 0.6 && ds < 3.4) { if (it.type === 'arch') { if (!sliding) slide(); } else if (it.type !== 'block' && py <= 0.001) jump(); }
@@ -1825,13 +1874,78 @@ function updatePlay(dt) {
   return eff;
 }
 
+/* ---------- newer power-ups ---------- */
+let partReach = 0, partRow = -1, slingCd = 0, stoneT = null, jarAt = 0, lampX = 0;
+const partFx = new THREE.Group(); partFx.visible = false; scene.add(partFx); // two banks of water that open the way
+const partTex = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.14, 'rgba(235,250,255,.95)'); gr.addColorStop(0.3, 'rgba(90,190,245,.7)'); gr.addColorStop(1, 'rgba(20,90,170,.55)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+  g.lineWidth = 3; for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(230,248,255,${0.15 + (i % 4) * 0.1})`; g.beginPath(); for (let x = 0; x <= 256; x += 8) g.lineTo(x, 26 + i * 7.4 + Math.sin(x / 256 * Math.PI * 2 * (1 + i % 3) + i * 1.7) * 6); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const partMat = new THREE.MeshBasicMaterial({ map: partTex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+for (const sd of [-1, 1]) { const g = new THREE.PlaneGeometry(1, 1, 40, 4); g.translate(0.5, 0.5, 0); g.rotateY(Math.PI / 2); { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); a.setX(i, sd * (0.55 * y * y)); } } const m = new THREE.Mesh(g, partMat); m.position.x = sd * 2.95; partFx.add(m); }
+const lampStrip = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1).translate(0, 0.5, 0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'), im = g.createImageData(64, 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 64; x++) { const i = (y * 64 + x) * 4, e = 1 - Math.abs(x - 31.5) / 32, f = Math.min(1, y / 70) * Math.min(1, (255 - y) / 20); im.data[i] = 255; im.data[i + 1] = 214; im.data[i + 2] = 120; im.data[i + 3] = 230 * e * f; } g.putImageData(im, 0, 0); return new THREE.CanvasTexture(c); })(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+lampStrip.visible = false; scene.add(lampStrip);
+const slingStone = new THREE.Group(); slingStone.add(new THREE.Mesh(PG.stone, MAT.memorial), glowSprite(0xffe0a0, 1.1, 0.8)); slingStone.visible = false; scene.add(slingStone);
+const flames = []; for (let i = 0; i < 9; i++) { const f = glowSprite(i % 2 ? 0xff5a08 : 0xff9a20, 1.3, 0.42); f.visible = false; playerRoot.add(f); flames.push(f); }
+function startX(t, d) {
+  X[t] = d;
+  if (t === 'rod') { partReach = 0; partRow = -1; S.stats.rod = (S.stats.rod || 0) + 1; sfx('splash'); sfx('shofar'); shake = 0.35; vib([50, 30, 90]); }
+  else if (t === 'fire') { stumbleT = 0; chaseTarget = 20; sliding = false; sfx('praise'); shake = 0.3; vib(80); }
+  else if (t === 'sling') slingCd = 0.15; else if (t === 'jar') jarAt = R.dist; else if (t === 'lamp') { lampX = px; ambOn(); } else if (t === 'sun') sfx('praise');
+}
+function smashItem(it, col) { it.dead = true; it.hit = true; it.obj.visible = false; R.cut++; S.stats.cut++; overcome(); worldPos(pieces[cur], it.s, it.x, tmpV2); fx.sparkle(tmpV2.x, 1.1, tmpV2.z, col, 20); }
+function safeLane() { // the lamp looks at the next row and finds the easiest lane
+  const its = pieces[cur].items.filter(i => (i.kind === 'obs' || i.kind === 'tempt') && !i.dead && !i.part && i.s > s + 1 && i.s < s + 34); if (!its.length) return lane;
+  const s0 = Math.min(...its.map(i => i.s)), cost = [0, 0, 0];
+  for (const i of its) if (i.s < s0 + 4) for (let l = 0; l < 3; l++) if (Math.abs(i.x - LANES[l]) < 1) cost[l] = Math.max(cost[l], i.type === 'block' ? 9 : i.kind === 'tempt' ? 8 : 2);
+  let best = lane; for (let l = 0; l < 3; l++) if (cost[l] * 10 + Math.abs(l - lane) < cost[best] * 10 + Math.abs(best - lane)) best = l;
+  return best;
+}
+function updateX(dt) { // runs only while playing
+  for (const k of EXTRA) if (X[k] > 0) { X[k] = Math.max(0, X[k] - dt); if (X[k] === 0 && k === 'rod') sfx('splash'); if (X[k] === 0 && k === 'lamp' && stormT > 0) sfx('verse'); }
+  if (X.rod > 0) { // the way opens from the runner outwards
+    partReach = Math.min(62, partReach + dt * 75);
+    for (let k = cur, off = -s; k < pieces.length && off < partReach; off += pieces[k].L + TW, k++) for (const it of pieces[k].items) {
+      if (it.part || it.dead || it.hit || (it.kind !== 'obs' && it.kind !== 'tempt') || it.s + off > partReach || it.s + off < 0.5) continue;
+      it.part = it.x < -0.5 ? -1 : it.x > 0.5 ? 1 : Math.random() < 0.5 ? -1 : 1;
+    }
+  }
+  if (X.sling > 0 || stoneT) {
+    slingCd -= dt;
+    if (!stoneT && slingCd <= 0 && X.sling > 0) {
+      const t = pieces[cur].items.filter(i => i.kind === 'obs' && !i.dead && !i.hit && !i.part && i.s > s + 3 && i.s < s + 30 && Math.abs(i.x - LANES[lane]) < 1).sort((a, b) => a.s - b.s)[0];
+      if (t) { stoneT = { it: t, p: pieces[cur], k: 0, x: px, s: s + 0.6, y: py + 1.5 }; slingCd = 0.3; sfx('slash'); }
+    }
+    if (stoneT) {
+      const q = stoneT; if (q.p !== pieces[cur] || q.it.dead) { stoneT = null; slingStone.visible = false; }
+      else { q.k = Math.min(1, q.k + dt * 5); worldPos(q.p, lerp(q.s, q.it.s, q.k), lerp(q.x, q.it.x, q.k), slingStone.position); slingStone.position.y = lerp(q.y, 0.9, q.k) + Math.sin(q.k * Math.PI) * 0.8; slingStone.visible = true; if (q.k >= 1) { smashItem(q.it, '#ffd9a0'); sfx('smash'); stoneT = null; slingStone.visible = false; } }
+    }
+  }
+  if (X.jar > 0 && R.dist >= jarAt) { jarAt = R.dist + 2.2; const pc = pieces[cur], at = s + 20; if (at < pc.L - 3 && !pc.items.some(i => !i.dead && i.kind !== 'manna' && !i.part && i.lane === lane && Math.abs(i.s - at) < 2.5)) { const m = makeManna(); m.position.y = 0.75; addItem(pc, m, 'manna', 'manna', lane, at, { baseY: 0.75 }); } }
+}
+function drawX(dt) { // every frame, so effects also fade out when a run ends
+  const on = state === 'play' || state === 'countdown' || state === 'paused', p = pieces[cur];
+  const want = on && X.rod > 0 ? Math.min(1, X.rod / 0.6) : 0, h = partFx.userData.h = lerp(partFx.userData.h || 0, want, Math.min(1, dt * 7));
+  partFx.visible = h > 0.02 && !!p;
+  if (partFx.visible) { worldPos(p, s, 0, partFx.position); partFx.rotation.y = p.h; const front = Math.max(0.1, Math.min(partReach, p.L - s)), back = 7; for (const m of partFx.children) { m.scale.set(1, 1.7 * h * (1 + Math.sin(T * 7 + m.position.x) * 0.05), front + back); m.position.z = back; } partTex.offset.x -= dt * 0.9; partMat.opacity = h; }
+  if (heroRod) heroRod.visible = on && X.rod > 0;
+  if (on && X.rod > 0) { const B = hero.userData.bones; B.upperArmR.rotation.set(0, 0, 2.75); B.foreArmR.rotation.set(0, 0, 0.12); }
+  flames.forEach((f, i) => { f.visible = on && X.fire > 0; if (f.visible) { const k = (T * 2.2 + i / 9) % 1, a = i * 2.4; f.position.set(Math.cos(a) * 0.5 * (1 - k * 0.5), 0.2 + k * 1.7 + py, Math.sin(a) * 0.4 + 0.3 + k * 1.1); f.scale.setScalar(1.5 * (1 - k) + 0.3); } });
+  lampStrip.visible = on && X.lamp > 0 && !!p && py < 3;
+  if (lampStrip.visible) { lampX = lerp(lampX, LANES[safeLane()], Math.min(1, dt * 7)); worldPos(p, s, lampX, lampStrip.position); lampStrip.position.y = 0.05; lampStrip.rotation.y = p.h; lampStrip.scale.set(1, 1, Math.max(0.1, Math.min(24, p.L - s))); lampStrip.material.opacity = (0.75 + Math.sin(T * 5) * 0.2) * Math.min(1, X.lamp); }
+  if (!on) slingStone.visible = false;
+  $('sunny').style.opacity = on ? Math.min(1, X.sun).toFixed(2) : 0;
+}
 function gainPower(t) {
   const P = PW[t], d = pw(P.dur);
   if (t === 'shield') shieldT = d; else if (t === 'staff') magnetT = d; else if (t === 'sword') swordT = d; else if (t === 'belt') beltT = d;
   else if (t === 'breast') { breastT = d; stumbleT = 0; chaseTarget = 20; } else if (t === 'shoes') shoesT = d; else if (t === 'grace') graceT = d;
   else if (t === 'helmet') R.helmet = true;
   else if (t === 'dove') { R.spirit = 1; R.spiritTold = true; sfx('praise'); }
-  toast(`${P.e} ${P.n}: ${P.d}`, '', 3000);
+  else if (t in X) startX(t, d);
+  { const k = 'pw_' + t, fresh = t in X && (S.hints[k] || 0) < 2; if (fresh) S.hints[k] = (S.hints[k] || 0) + 1; toast(`${P.e} ${P.n}: ${P.d}`, fresh ? 'ach' : '', fresh ? 2200 : 3000, fresh); }
   if (ARMOR.includes(t) && !R.armor.includes(t)) {
     R.armor.push(t); R.armorN = R.armor.length;
     if (R.armor.length === ARMOR.length && !R.full) {
@@ -1914,6 +2028,7 @@ function hud() {
   const bar = (t, icon, name, full) => { if (t > 0) h += `<div class="pw" title="${name}">${icon}<div class="bar" style="width:${Math.min(100, t / full * 100)}%"></div></div>`; };
   bar(fullT, '⚔️🛡️', 'Whole armour of God', 10);
   for (const [t, k] of [[shieldT, 'shield'], [swordT, 'sword'], [beltT, 'belt'], [breastT, 'breast'], [shoesT, 'shoes'], [graceT, 'grace'], [magnetT, 'staff']]) bar(t, PW[k].e, PW[k].n, pw(PW[k].dur));
+  for (const k of EXTRA) bar(X[k], PW[k].e, PW[k].n, pw(PW[k].dur));
   bar(eagleT, '🦅', "Eagles' wings", pw(5));
   $('powers').innerHTML = h;
   $('armorRow').innerHTML = ARMOR.map(a => `<span class="${R.armor.includes(a) ? 'on' : ''}${a === 'helmet' && R.armor.includes(a) && !R.helmet ? ' used' : ''}" title="${PW[a].n}">${PW[a].e}</span>`).join('');
@@ -1971,7 +2086,7 @@ function scrollsMenu() {
   <p class="small"><b>Gifts of the Spirit</b> · ${S.gifts.length} of ${GIFTS.length} received</p><div class="list">${gifts}</div>
   <blockquote>“Now there are diversities of gifts, but the same Spirit.”<cite>1 Corinthians 12:4 (KJV)</cite></blockquote>
   <p class="small" style="margin-top:14px"><b>Hidden scrolls</b> · ${S.scrolls.length} of ${SCROLLS.length} found. One may appear on any run.</p><div class="list">${rows}</div>
-  <p class="small" style="margin-top:14px"><b>The armour of God</b> (Ephesians 6:13-17)</p><div class="list">${[...ARMOR, 'grace', 'dove', 'staff'].map(k => `<div class="item"><div class="e">${PW[k].e}</div><div class="tx"><b>${PW[k].n}</b><span>${PW[k].d}.</span></div></div>`).join('')}</div>`, [back]);
+  <p class="small" style="margin-top:14px"><b>The armour of God</b> (Ephesians 6:13-17)</p><div class="list">${[...ARMOR, 'grace', 'dove', 'staff', ...EXTRA].map(k => `<div class="item"><div class="e">${PW[k].e}</div><div class="tx"><b>${PW[k].n}</b><span>${PW[k].d.replace(/!$/, '')}.</span></div></div>`).join('')}</div>`, [back]);
   $('card').querySelectorAll('[data-say]').forEach(el => el.onclick = () => { const sc = SCROLLS[+el.dataset.say]; sayVerse([sc.v, sc.r]); });
 }
 function achMenu() {
@@ -2039,6 +2154,7 @@ function helpMenu() {
   <li>🚫 Shiny <b>temptations</b> (idols, the forbidden fruit, love of money) cost you manna and make you stumble. Stay away!</li>
   <li>⚔️ Collect the <b>armour of God</b>: Belt of Truth, Breastplate of Righteousness, Gospel Shoes, Shield of Faith, Helmet of Salvation and Sword of the Spirit. Put on all six in one run for the whole armour of God!</li>
   <li>✝️ <b>Grace</b> doubles your manna. 🕊️ The <b>Holy Spirit</b> fills your Spirit meter. Each time you praise you receive a <b>gift of the Spirit</b> for your Journal.</li>
+  <li>🌊 <b>Moses' Rod</b> parts the path and pushes every sin to the sides. 🎯 <b>David's Sling</b> knocks sins down, ☀️ <b>Joshua's Long Day</b> slows everything, 🔥 the <b>Chariot of Fire</b> bursts through, 🏺 the <b>Jar</b> pours out manna and 🪔 the <b>Lamp</b> lights the safest path.</li>
   <li><b>Stumble twice</b> in a row and Pharaoh's chariots catch you (three times on Easy).</li>
   <li>🔥 Every sin you overcome builds your <b>faith streak</b>. Every 10 in a row raises your points, up to ×3. A stumble or a temptation breaks it.</li>
   <li>Choose <b>Easy</b>, <b>Normal</b> or <b>Hard</b> on the menu. Hard scores ×1.5. 🦅 <b>Head start</b> costs 100 manna and launches you on eagles' wings.</li>
@@ -2166,7 +2282,7 @@ function storyFail() {
 }
 function winStory() {
   const p = pieces[cur], w = story.world; state = 'won'; wonT = 0; wonShown = false;
-  shieldT = swordT = beltT = breastT = shoesT = graceT = fullT = magnetT = eagleT = stumbleT = headT = stormT = 0; sliding = false; vy = 0; chaseD = chaseTarget = 60; timeScale = tsTarget = 1;
+  clearX(); shieldT = swordT = beltT = breastT = shoesT = graceT = fullT = magnetT = eagleT = stumbleT = headT = stormT = 0; sliding = false; vy = 0; chaseD = chaseTarget = 60; timeScale = tsTarget = 1;
   for (const id of ['hint', 'praiseBtn', 'pad', 'banner']) if (id === 'banner') $(id).classList.remove('show'); else $(id).classList.add('hide');
   hudT = 0; hud(); $('powers').innerHTML = ''; $('toasts').innerHTML = ''; $('vignette').style.opacity = 0; quietRumble();
   for (const pc of pieces) for (const it of pc.items) if (pc !== p || (it.s > s - 16 && it.s < s + 16)) { it.dead = true; it.obj.visible = false; }
